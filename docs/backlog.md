@@ -4875,3 +4875,74 @@ Standardising on a single major is deliberate. Angular 22 also supports 22.22.3+
 
 ### Known Remaining Drift
 `packageManager` in the web `package.json` still reads `npm@10.9.2` while Node 24 ships npm 11. Nothing enables corepack, so the field is inert metadata today and was left alone rather than changed speculatively; it is worth either correcting or removing.
+
+---
+
+## [ABM-080] Scope the Access Token to the All By Myshelf API
+
+**Status:** Done
+**Priority:** High
+
+### Business Problem
+My Auth0 access token exists to authorise requests to the All By Myshelf API, and that is the only place it belongs. The app also makes requests to other services, such as the public OpenStreetMap services Nominatim and Overpass used by the Store Finder. Those requests need no authentication, so they should not involve the token at all, and they should keep working whether or not Auth0 can issue one.
+
+### Acceptance Criteria
+```gherkin
+Feature: Access token is scoped to the All By Myshelf API
+
+  Scenario: Requests to other services carry no token
+    Given I am signed in
+    When the app makes a request to a URL outside the configured apiBaseUrl
+    Then the request is sent without an Authorization header
+    And the request is otherwise unchanged
+
+  Scenario: Requests outside the API do not depend on Auth0
+    Given Auth0 is unable to issue an access token
+    When a request is made to a URL outside the configured apiBaseUrl
+    Then no access token is requested from Auth0
+    And the request is sent unchanged
+
+  Scenario Outline: Requests to the API keep their token
+    Given apiBaseUrl is configured as "<apiBaseUrl>"
+    When the app requests "<requestUrl>"
+    Then the request carries "Authorization: Bearer <token>"
+
+    Examples:
+      | apiBaseUrl                     | requestUrl                                     |
+      | http://localhost:5000          | http://localhost:5000/api/v1/books             |
+      | http://localhost:5000/         | http://localhost:5000/api/v1/books             |
+      | http://localhost:5000/backend  | http://localhost:5000/backend/api/v1/books     |
+      | http://localhost:5000/backend/ | http://localhost:5000/backend/api/v1/books     |
+      |                                | /api/v1/books                                  |
+      | /backend                       | /backend/api/v1/books                          |
+
+  Scenario Outline: Requests outside the API's origin and base path get no token
+    Given apiBaseUrl is configured as "<apiBaseUrl>"
+    When the app requests "<requestUrl>"
+    Then the request is sent without an Authorization header
+    And no access token is requested from Auth0
+
+    Examples:
+      | apiBaseUrl                    | requestUrl                                           |
+      | http://localhost              | http://localhost.example.com/api/v1/books            |
+      | http://localhost:5000         | http://localhost:50001/api/v1/books                  |
+      | http://localhost:5000         | https://localhost:5000/api/v1/books                  |
+      | http://localhost:5000/backend | http://localhost:5000/backend-other/api/v1/books     |
+      | http://localhost:5000/backend | http://localhost:5000/api/v1/books                   |
+      |                               | https://nominatim.openstreetmap.org/search           |
+      | /backend                      | /backend-other/api/v1/books                          |
+```
+
+### Notes
+- Matching compares the parsed origin (scheme, host and port) plus the base path when apiBaseUrl has one, on a path-segment boundary.
+- An empty or relative apiBaseUrl means the API is served from the app's own origin.
+
+### Resolution
+- The existing interceptor passes a request through unchanged, without asking Auth0 for a token, unless the request URL's parsed origin matches apiBaseUrl and its path sits under apiBaseUrl's path. Both URLs are resolved against the document base URI, so empty and relative values mean same origin.
+- The Auth0 SDK's `allowedList` option was not used because it matches raw URL strings rather than parsed URLs.
+
+### Verification
+- New tests in `auth.interceptor.spec.ts` cover the scenarios above and pass.
+- `ng test` (45/45), `ng lint` and a production `ng build` pass.
+- A headless Chrome run with a stubbed Auth0 login and locally answered API and map requests showed the token on API requests only.
+- Not verified against a real Auth0 tenant or a real API.
