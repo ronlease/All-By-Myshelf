@@ -14,7 +14,7 @@ Runs at `https://localhost:4200`. Requires `src/environments/environment.ts` to 
 cp src/environments/environment.template.ts src/environments/environment.ts
 ```
 
-Then fill in your Auth0 credentials and set `apiBaseUrl` to the API address (`https://localhost:7208`).
+Then fill in your Auth0 credentials. `apiBaseUrl` defaults to `https://localhost:7208`; change it only if your API runs elsewhere. The Auth0 access token is attached only to requests under `apiBaseUrl`.
 
 ## Production build
 
