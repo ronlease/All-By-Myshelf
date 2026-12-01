@@ -31,7 +31,7 @@
   "overrides": {
     "@humanfs/node": "^0.16.8",
     "baseline-browser-mapping": "^2.11.26",
-    "body-parser": "^1.20.6",
+    "body-parser": "^1.20.9",
     "browserslist": "^4.28.7",
     "engine.io": "^6.6.9",
     "fast-uri": "^3.1.8",
