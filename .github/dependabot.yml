@@ -1,9 +1,14 @@
 version: 2
 
 updates:
-  # NuGet packages for the API project
+  # NuGet packages for the API and test projects
   - package-ecosystem: nuget
-    directory: /src/AllByMyshelf.Api
+    # The test projects must be listed alongside the API. They reference EF Core
+    # packages directly, so bumping only the API causes NU1605 downgrade errors.
+    directories:
+      - /src/AllByMyshelf.Api
+      - /tests/AllByMyshelf.Integration
+      - /tests/AllByMyshelf.Unit
     schedule:
       interval: weekly
     target-branch: main
