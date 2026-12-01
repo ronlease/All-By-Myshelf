@@ -44,7 +44,7 @@ public class BooksController(
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <param name="genre">Optional case-insensitive contains filter on the genre.</param>
     /// <param name="page">1-based page number (default: 1).</param>
-    /// <param name="pageSize">Items per page, maximum 10000 (default: 20).</param>
+    /// <param name="pageSize">Items per page (default: 20).</param>
     /// <param name="title">Optional case-insensitive contains filter on the title.</param>
     /// <param name="year">Optional case-insensitive contains filter on the year.</param>
     /// <returns>A paginated result containing author, title, year, and genre for each book.</returns>

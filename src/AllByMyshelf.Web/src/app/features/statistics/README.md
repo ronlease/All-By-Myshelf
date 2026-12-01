@@ -16,7 +16,7 @@ Unified dashboard showing aggregate statistics across all collections.
 
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/statistics` | StatisticsComponent | Unified statistics dashboard (also the default landing page) |
+| `/statistics` | StatisticsComponent | Unified statistics dashboard |
 
 ## UI Features
 

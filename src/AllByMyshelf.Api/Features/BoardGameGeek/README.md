@@ -4,9 +4,9 @@ Manages the board game collection sourced from the BoardGameGeek XML API v2.
 
 ## External API
 
-- **BoardGameGeek XML API v2** (`https://www.boardgamegeek.com/xmlapi2/`)
+- **BoardGameGeek XML API v2** (`https://boardgamegeek.com/xmlapi2/`)
 - Authentication via Bearer token (`BoardGameGeek:ApiToken`) and username (`BoardGameGeek:Username`) — both required to enable BoardGameGeek
-- Handles BoardGameGeek's 202 "queued" responses with exponential backoff (max 5 retries)
+- Handles BoardGameGeek's 202 "queued" responses with exponential backoff (up to 5 attempts)
 
 ## Endpoints
 
