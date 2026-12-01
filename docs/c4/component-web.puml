@@ -7,11 +7,11 @@ Container_Boundary(web, "Web App — Angular 22") {
     Component(layout, "Layout", "AppShellComponent", "Side drawer navigation, app bar, sync controls")
 
     Component(boardGameGeek, "BoardGameGeek Feature", "BoardGamesComponent, BoardGameDetailComponent, BoardGameGeekService", "Board game list with filtering, detail view with BoardGameGeek link")
-    Component(discogs, "Discogs Feature", "CollectionComponent, ReleaseDetailComponent, WantlistComponent, DuplicatesComponent, MaintenanceComponent, RandomPickerComponent, DiscogsService", "Vinyl collection list, detail with tracks/pricing/notes/ratings, wantlist, duplicates, maintenance, random picker")
+    Component(discogs, "Discogs Feature", "CollectionComponent, ReleaseDetailComponent, WantlistComponent, DuplicatesComponent, MaintenanceComponent, RandomPickerComponent, SyncOptionsDialogComponent, DiscogsService, WantlistService", "Vinyl collection list, detail with tracks/pricing/notes/ratings, wantlist, duplicates, maintenance, random picker")
     Component(hardcover, "Hardcover Feature", "BooksComponent, BookDetailComponent, HardcoverService", "Book list with filtering/grouping/search, detail view with Hardcover link")
     Component(settingsFeature, "Settings Feature", "SettingsComponent", "API token and username configuration, theme selector")
-    Component(statisticsFeature, "Statistics Feature", "StatisticsComponent", "Unified cross-collection statistics dashboard")
-    Component(storeFinder, "Store Finder Feature", "StoreFinderComponent", "Context-aware local record/book/game store finder")
+    Component(statisticsFeature, "Statistics Feature", "StatisticsComponent, StatisticsService", "Unified cross-collection statistics dashboard")
+    Component(storeFinder, "Store Finder Feature", "StoreFinderComponent, StoreFinderService", "Local record store and bookstore finder")
 
     Component(sharedCollection, "Shared Collection Base", "CollectionBaseComponent, table-sort", "Search, grouping, paging and persisted multi-column sorting shared by the collection grids")
 
@@ -21,6 +21,8 @@ Container_Boundary(web, "Web App — Angular 22") {
 }
 
 Container(api, "API", "ASP.NET Core 10 Web API")
+System_Ext(nominatim, "OpenStreetMap Nominatim", "Geocodes US locations for the store finder.")
+System_Ext(overpass, "Overpass API", "OpenStreetMap query service used to find nearby record stores and bookstores.")
 
 Rel(layout, featuresService, "Checks enabled features for nav items")
 Rel(layout, syncService, "Triggers and monitors syncs")
@@ -34,9 +36,12 @@ Rel(discogs, sharedCollection, "Extends for the collection grid; wantlist and ma
 Rel(hardcover, sharedCollection, "Extends for list, search and sort behaviour")
 Rel(settingsFeature, settingsService, "Reads/writes settings")
 Rel(statisticsFeature, api, "GET /api/v1/statistics", "HTTPS/JSON")
-Rel(storeFinder, api, "Uses collection context", "HTTPS/JSON")
+Rel(storeFinder, nominatim, "Geocodes location", "HTTPS/JSON")
+Rel(storeFinder, overpass, "Queries nearby shops", "HTTPS/JSON")
 
-Rel(syncService, api, "POST sync triggers, GET sync status", "HTTPS/JSON")
+Rel(syncService, boardGameGeek, "Triggers sync and polls status via BoardGameGeekService")
+Rel(syncService, discogs, "Triggers sync and polls status via DiscogsService")
+Rel(syncService, hardcover, "Triggers sync and polls status via HardcoverService")
 Rel(featuresService, api, "GET /api/v1/config/features", "HTTPS/JSON")
 Rel(settingsService, api, "GET/PUT /api/v1/settings", "HTTPS/JSON")
 

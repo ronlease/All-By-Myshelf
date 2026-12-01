@@ -6,7 +6,8 @@ Manages the vinyl record collection and wantlist sourced from the Discogs REST A
 
 - **Discogs API** (`https://api.discogs.com/`)
 - Authentication via personal access token (`Discogs:PersonalAccessToken`)
-- Handles 429 rate-limit responses with exponential backoff
+- Syncing also requires `Discogs:Username`
+- On a 429 rate-limit response, waits for the `Retry-After` period (60 seconds if absent) and retries
 
 ## Endpoints
 
@@ -15,7 +16,7 @@ Manages the vinyl record collection and wantlist sourced from the Discogs REST A
 | GET | `/api/v1/releases` | Paginated list with filters (artist, title, format, genre, year, search) |
 | GET | `/api/v1/releases/{id}` | Full release detail with pricing |
 | GET | `/api/v1/releases/random` | Random release with optional decade/format/genre filters |
-| GET | `/api/v1/releases/recent` | Recently added releases (10–30 items) |
+| GET | `/api/v1/releases/recent` | Up to 10 releases added in the last 30 days |
 | GET | `/api/v1/releases/duplicates` | Releases with same artist+title but different Discogs IDs |
 | GET | `/api/v1/releases/maintenance` | Releases with incomplete data (missing cover, genre, year) |
 | PUT | `/api/v1/releases/{id}/notes-rating` | Update user notes and rating (1–5 stars) |
@@ -35,7 +36,7 @@ Manages the vinyl record collection and wantlist sourced from the Discogs REST A
 
 ## Sync Behavior
 
-- Background worker with detailed progress tracking (current/total/status/retryAfterSeconds)
+- Background worker with detailed progress tracking (current/total/status/phase/isRunning/retryAfterSeconds)
 - Fetches full collection (100 per page), then for each release fetches detail and marketplace stats
 - **Three sync modes:**
   - **Incremental** — skips detail/pricing API calls for previously synced releases; only fetches for new additions
@@ -44,7 +45,7 @@ Manages the vinyl record collection and wantlist sourced from the Discogs REST A
 - `Release.DetailSyncedAt` field tracks when detail/pricing was last fetched for age-based re-sync
 - Extracts unique track-level artists from release tracklists (for searching compilations/soundtracks)
 - Strips Discogs disambiguation suffixes (e.g., "(2)") from artist names
-- Handles 429 rate-limit with exponential backoff
+- Pauses on a 429 rate limit and resumes after the `Retry-After` period
 - Syncs wantlist after collection; removes items no longer on user's wantlist
 - **Single release re-sync** via `POST /api/v1/releases/{id}/resync` for on-demand refresh
 
@@ -54,7 +55,7 @@ Manages the vinyl record collection and wantlist sourced from the Discogs REST A
 - `ReleaseDto`, `ReleaseDetailDto`, `DuplicateGroupDto`, `MaintenanceReleaseDto` — Response DTOs
 - `TrackDto` — Track position, title, and per-track artists (record)
 - `ReleaseFilter`, `RandomReleaseFilter` — Query filter models
-- `SyncProgressDto` — Sync status (Current, Total, Status, RetryAfterSeconds)
+- `SyncProgressDto` — Sync status (Current, IsRunning, Phase, RetryAfterSeconds, Status, Total)
 - `SyncOptionsDto` — Sync mode (incremental/full/stale), data categories, stale days (record)
 - `SyncEstimateDto` — New/cached/total release counts for sync preview (record)
 - `SyncConstants` — Named constants for modes, phases, statuses

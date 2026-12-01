@@ -10,7 +10,7 @@ Unified settings page for managing API credentials and application preferences.
 
 ## Services
 
-- **SettingsService** (core) — CRUD operations for settings via `/api/v1/settings`
+- **SettingsService** (core) — Reads and updates settings via `GET` and `PUT /api/v1/settings`
 - **ThemeService** (core) — Theme switching (light, dark, os-default)
 - **FeaturesService** (core) — Feature flag management
 

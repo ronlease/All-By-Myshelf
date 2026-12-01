@@ -9,11 +9,12 @@ A personal collection dashboard that aggregates data from external APIs (Discogs
 - **Wantlist** — browse and sync your Discogs wantlist
 - **Duplicates** — detect duplicate releases in your collection
 - **Board games** — syncs your board game collection from BoardGameGeek; paginated table with search, grouping, and thumbnails
-- **Random picker** — suggests a random record, book, or board game, context-aware (defaults to last-viewed collection), filterable by decade, format, and genre
-- **Store finder** — locates independent record stores or bookstores near a US zip code or city using OpenStreetMap, context-aware (records vs books)
+- **Random picker** — suggests a random record, book, or board game, context-aware (defaults to last-viewed collection); records can be filtered by decade, format, and genre, and books by author and genre
+- **Store finder** — locates record stores or bookstores near a US zip code or city using OpenStreetMap, with a toggle between the two
 - **Books** — syncs your read books from Hardcover; paginated table with cover thumbnails, author, title, year
 - **Collection value** — estimates total collection value from Discogs marketplace lowest-price data
 - **Maintenance** — maintenance view for collection upkeep
+- **Statistics** — breakdowns across records, books, and board games
 - **Settings** — configuration page with theme switching
 - **Sync progress** — live progress indicator with rate-limit countdown during Discogs syncs
 - **Side drawer navigation** — all pages accessible from a slide-out drawer
@@ -32,6 +33,7 @@ A personal collection dashboard that aggregates data from external APIs (Discogs
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Node.js 24](https://nodejs.org/) (24.15.0 or newer — see `.nvmrc`; CI builds on the same major)
 - [Docker](https://www.docker.com/) with Docker Compose plugin
+- A trusted HTTPS development certificate (`dotnet dev-certs https --trust`)
 - [Claude Code](https://claude.ai/code) (optional, for AI-assisted development)
 
 ## Getting Started
@@ -61,6 +63,7 @@ dotnet user-secrets set "BoardGameGeek:Username" "<your-boardgamegeek-username>"
 dotnet user-secrets set "Discogs:PersonalAccessToken" "<your-discogs-personal-access-token>"
 dotnet user-secrets set "Discogs:Username" "<your-discogs-username>"
 dotnet user-secrets set "Hardcover:ApiToken" "<your-hardcover-api-token>"
+cd ../..
 ```
 
 ### 4. Run database migrations
@@ -72,7 +75,7 @@ dotnet ef database update --project src/AllByMyshelf.Api
 ### 5. Run the API
 
 ```bash
-dotnet run --launch-profile https --project src/AllByMyshelf.Api
+dotnet run --project src/AllByMyshelf.Api --no-launch-profile -- --environment Development --urls https://localhost:7208
 ```
 
 API runs at `https://localhost:7208`. Swagger UI available at `https://localhost:7208/swagger`.
@@ -84,7 +87,7 @@ cd src/AllByMyshelf.Web
 cp src/environments/environment.template.ts src/environments/environment.ts
 ```
 
-Edit `src/environments/environment.ts` and fill in your Auth0 credentials.
+Edit `src/environments/environment.ts`: fill in your Auth0 credentials and set `apiBaseUrl` to `https://localhost:7208`.
 
 ### 7. Run the frontend
 
@@ -116,7 +119,7 @@ dotnet test tests/AllByMyshelf.Integration
 All-By-Myshelf/
   src/
     AllByMyshelf.Api/
-      Common/                 # Shared types (PagedResult, SyncStartResult)
+      Common/                 # Shared types (PagedResult, SyncServiceBase, SyncStartResult)
       Features/
         BoardGameGeek/        # Board games, sync, BoardGameGeek XML API client
         Config/               # GET /api/v1/config/features
@@ -124,9 +127,12 @@ All-By-Myshelf/
         Hardcover/            # Books, sync, Hardcover API client
         Settings/             # User settings (theme, API tokens)
         Statistics/           # Unified statistics (music, books, board games)
-        Wantlist/             # Discogs wantlist sync and browsing
+        Wantlist/             # Discogs wantlist browsing
       Infrastructure/
-        Data/                 # EF Core DbContext, migrations
+        Configuration/        # Database-backed configuration provider
+        Data/                 # EF Core DbContext and entity configurations
+        InputSanitizer.cs     # Input sanitizing and log redaction
+      Migrations/             # EF Core migrations
       Models/
         Entities/             # EF Core entity classes
       Program.cs

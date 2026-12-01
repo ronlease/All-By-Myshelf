@@ -24,9 +24,9 @@ Displays the vinyl record collection, wantlist, and collection management tools 
 
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/releases` | CollectionComponent | Collection list |
+| `/` | CollectionComponent | Collection list |
 | `/releases/:id` | ReleaseDetailComponent | Release detail with notes/rating |
-| `/random-picker` | RandomPickerComponent | Cross-collection random picker |
+| `/pick` | RandomPickerComponent | Cross-collection random picker |
 | `/duplicates` | DuplicatesComponent | Duplicate releases report |
 | `/maintenance` | MaintenanceComponent | Incomplete data cleanup |
 | `/wantlist` | WantlistComponent | Wanted records list |
@@ -38,12 +38,12 @@ Displays the vinyl record collection, wantlist, and collection management tools 
   Shared with the other collection grids via `shared/table-sort.ts`; the Wantlist and Maintenance
   grids are sortable on the same basis
 - Grouping by Artist, Decade, Format, Genre, or Year (collapsible)
-- Search with debouncing — searches artists, track artists (compilations), title, format, genre, year
+- Search as you type — searches artists, track artists (compilations), title, format, genre, year
 - Configurable page size (10/20/50/100) with persistence
 - Artists displayed as flat chips with Discogs disambiguation suffixes stripped
 - Price tracking (lowest/highest/median) in detail view
 - User notes and 1–5 star rating per record
-- Recently added sidebar on collection
+- Recently added strip above the collection
 - Format icons for visual distinction
 - Auto-reloads on sync completion
 - Sync options dialog with mode selection and stale days configuration

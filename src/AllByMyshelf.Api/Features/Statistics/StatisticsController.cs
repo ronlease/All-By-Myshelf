@@ -16,7 +16,7 @@ public class StatisticsController(IStatisticsRepository statisticsRepository) : 
     /// Returns the estimated value of the vinyl collection.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection value statistics including low, median, and high estimates.</returns>
+    /// <returns>Total estimated value (sum of lowest marketplace prices) with counts of releases included and excluded.</returns>
     /// <response code="200">Returns the collection value statistics.</response>
     [HttpGet("collection-value")]
     [ProducesResponseType(typeof(CollectionValueDto), StatusCodes.Status200OK)]
@@ -27,7 +27,7 @@ public class StatisticsController(IStatisticsRepository statisticsRepository) : 
     }
 
     /// <summary>
-    /// Returns unified statistics for both records and books collections.
+    /// Returns unified statistics for the records, books, and board games collections.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Unified statistics including breakdowns by format, genre, and decade.</returns>

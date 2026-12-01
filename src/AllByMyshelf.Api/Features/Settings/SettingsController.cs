@@ -31,7 +31,9 @@ public class SettingsController(
     /// <summary>
     /// Retrieves all application settings with sensitive values masked.
     /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A <see cref="SettingsDto"/> with masked token values.</returns>
+    /// <response code="200">Returns the settings with masked token values.</response>
     [HttpGet]
     [ProducesResponseType(typeof(SettingsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<SettingsDto>> GetSettingsAsync(CancellationToken cancellationToken)
@@ -58,7 +60,9 @@ public class SettingsController(
     /// </summary>
     /// <param name="dto">The settings to update.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>204 No Content on success, 400 Bad Request if theme is invalid.</returns>
+    /// <returns>No content on success.</returns>
+    /// <response code="204">The settings were saved.</response>
+    /// <response code="400">The theme is invalid.</response>
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
