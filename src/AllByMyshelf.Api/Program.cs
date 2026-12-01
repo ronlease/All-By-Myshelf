@@ -111,6 +111,8 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Personal collection dashboard API"
     });
 
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml"));
+
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         BearerFormat = "JWT",
