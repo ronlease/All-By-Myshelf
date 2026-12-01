@@ -87,7 +87,7 @@ cd src/AllByMyshelf.Web
 cp src/environments/environment.template.ts src/environments/environment.ts
 ```
 
-Edit `src/environments/environment.ts`: fill in your Auth0 credentials and set `apiBaseUrl` to `https://localhost:7208`.
+Edit `src/environments/environment.ts` and fill in your Auth0 credentials. `apiBaseUrl` defaults to `https://localhost:7208`, the API address from step 5; change it only if your API runs elsewhere.
 
 ### 7. Run the frontend
 
