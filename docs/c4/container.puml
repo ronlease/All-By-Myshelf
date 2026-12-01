@@ -9,11 +9,13 @@ System_Ext(auth0, "Auth0", "Identity provider. Issues and validates JWT tokens."
 System_Ext(discogs, "Discogs API", "External vinyl record collection API. Rate-limited; returns collection data in paginated responses.")
 System_Ext(boardGameGeek, "BoardGameGeek API", "External board game collection API. XML API2 with 202 retry behavior; returns owned games with metadata.")
 System_Ext(hardcover, "Hardcover API", "External read-books API. GraphQL endpoint returning books with metadata.")
+System_Ext(nominatim, "OpenStreetMap Nominatim", "Geocodes US locations for the store finder.")
+System_Ext(overpass, "Overpass API", "OpenStreetMap query service used to find nearby record stores and bookstores.")
 
 System_Boundary(app, "All By Myshelf") {
-    Container(web, "Web App", "Angular 22, standalone components, Angular Material", "Collection dashboard with side drawer navigation. Displays paginated music, books, and board games, wantlist, duplicate detection, recently added releases, collection maintenance view, random picker (music, books, board games), context-aware store finder, and unified statistics. Collection grids support search, grouping and persisted multi-column sorting. Supports notes and ratings on releases.")
+    Container(web, "Web App", "Angular 22, standalone components, Angular Material", "Collection dashboard with side drawer navigation. Displays paginated music, books, and board games, wantlist, duplicate detection, recently added releases, collection maintenance view, random picker (music, books, board games), record store and bookstore finder, and unified statistics. Collection grids support search, grouping and persisted multi-column sorting. Supports notes and ratings on releases.")
 
-    Container(api, "API", "ASP.NET Core 10 Web API", "Serves local collections via GET /api/v1/releases, /api/v1/books, /api/v1/boardgames, /api/v1/wantlist, and /api/v1/statistics. Provides maintenance, recently added, random picks, duplicate detection, unified statistics (format/genre/decade breakdowns). Exposes GET/PUT /api/v1/settings for user preferences, GET /api/v1/config/features for enabled external APIs, and sync status via GET /api/v1/sync/status, /api/v1/boardgames/sync/status, /api/v1/books/sync/status. Supports PUT /api/v1/releases/{id}/notes-rating for user notes and ratings. Accepts POST /api/v1/sync (with SyncOptionsDto for incremental/full/stale modes), /api/v1/books/sync, and /api/v1/boardgames/sync to start background syncs. Provides GET /api/v1/sync/estimate for sync scope preview and POST /api/v1/releases/{id}/resync for single-release re-sync. Validates Auth0 JWTs on all requests.")
+    Container(api, "API", "ASP.NET Core 10 Web API", "Serves local collections via GET /api/v1/releases, /api/v1/books, /api/v1/boardgames, /api/v1/wantlist, and /api/v1/statistics. Provides maintenance, recently added, random picks, duplicate detection, unified statistics (format/genre/decade breakdowns). Exposes GET/PUT /api/v1/settings for user preferences, GET /api/v1/config/features for enabled external APIs, and sync status via GET /api/v1/sync/status, /api/v1/boardgames/sync/status, /api/v1/books/sync/status. Supports PUT /api/v1/releases/{id}/notes-rating for user notes and ratings. Accepts POST /api/v1/sync (with SyncOptionsDto for incremental/full/stale modes), /api/v1/books/sync, and /api/v1/boardgames/sync to start background syncs. Provides GET /api/v1/sync/estimate for sync scope preview and POST /api/v1/releases/{id}/resync for single-release re-sync. Validates Auth0 JWTs on all controller endpoints.")
 
     Container(discogsSyncWorker, "Discogs Sync Worker", "BackgroundService inside AllByMyshelf.Api", "Fetches all releases and wantlist items from the Discogs API with detail (genre, track artists) and marketplace pricing, respects rate limits (retries on HTTP 429), strips Discogs disambiguation suffixes from artist names, skips detail/pricing fetches for previously synced releases, and upserts results into the database. Prevents concurrent runs.")
 
@@ -21,12 +23,15 @@ System_Boundary(app, "All By Myshelf") {
 
     Container(hardcoverSyncWorker, "Hardcover Sync Worker", "BackgroundService inside AllByMyshelf.Api", "Fetches read books from the Hardcover GraphQL API, extracts genre from cached_tags, and upserts results into the database. Prevents concurrent runs.")
 
-    ContainerDb(db, "Collection Database", "PostgreSQL 17", "Stores local copies of Discogs releases (with pricing, artwork, genre, track artists, AddedAt timestamp, user notes and ratings), Discogs wantlist items, Hardcover books (with author, genre, cover art), and BoardGameGeek board games (with designer, genre, player count, playtime).")
+    ContainerDb(db, "Collection Database", "PostgreSQL 17", "Stores local copies of Discogs releases (with pricing, artwork, genre, track artists, AddedAt timestamp, user notes and ratings), Discogs wantlist items, Hardcover books (with author, genre, cover art), BoardGameGeek board games (with designer, genre, player count, playtime), release tracks, and app settings (API tokens, usernames, theme).")
 }
 
 Rel(user, web, "Uses", "HTTPS")
 Rel(web, auth0, "Redirects for login, receives JWT", "HTTPS/OIDC")
 Rel(web, api, "REST API calls with Bearer JWT", "HTTPS/JSON")
+Rel(web, nominatim, "Geocodes store search location", "HTTPS/JSON")
+Rel(web, overpass, "Finds nearby record stores and bookstores", "HTTPS/JSON")
+Rel(api, discogs, "Fetches release detail and pricing (resync) and collection size (sync estimate)", "HTTPS/JSON")
 Rel(api, auth0, "Validates JWT on each request", "HTTPS/OIDC")
 Rel(api, discogsSyncWorker, "Enqueues sync job on POST /api/v1/sync", "In-process")
 Rel(api, boardGameGeekSyncWorker, "Enqueues sync job on POST /api/v1/boardgames/sync", "In-process")
@@ -37,6 +42,6 @@ Rel(discogsSyncWorker, discogs, "Fetches paginated collection, wantlist, release
 Rel(hardcoverSyncWorker, hardcover, "Fetches read books via GraphQL", "HTTPS/GraphQL")
 Rel(discogsSyncWorker, db, "Upserts releases and wantlist items", "EF Core / Npgsql")
 Rel(hardcoverSyncWorker, db, "Upserts books", "EF Core / Npgsql")
-Rel(api, db, "Queries and updates releases, wantlist, books, and board games", "EF Core / Npgsql")
+Rel(api, db, "Queries and updates releases, wantlist, books, board games, and app settings", "EF Core / Npgsql")
 
 @enduml

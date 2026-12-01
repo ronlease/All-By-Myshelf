@@ -11,6 +11,8 @@ System_Ext(auth0, "Auth0", "Identity provider. Issues JWT tokens for the single 
 System_Ext(boardGameGeek, "BoardGameGeek API", "Source of truth for the user's board game collection. Queried via XML API v2 during background sync.")
 System_Ext(discogs, "Discogs API", "Source of truth for the user's vinyl record collection and wantlist. Queried during background sync.")
 System_Ext(hardcover, "Hardcover API", "Source of truth for the user's read books. Queried via GraphQL during background sync.")
+System_Ext(nominatim, "OpenStreetMap Nominatim", "Geocodes US locations for the store finder.")
+System_Ext(overpass, "Overpass API", "OpenStreetMap query service used to find nearby record stores and bookstores.")
 
 Rel(user, app, "Views collections, triggers syncs, adds notes/ratings", "HTTPS")
 Rel(app, auth0, "Validates JWT tokens", "HTTPS/OIDC")
@@ -18,5 +20,7 @@ Rel(user, auth0, "Authenticates", "HTTPS/OIDC")
 Rel(app, boardGameGeek, "Fetches board game collection using API token", "HTTPS/XML")
 Rel(app, discogs, "Fetches vinyl collection and wantlist using personal access token", "HTTPS/JSON")
 Rel(app, hardcover, "Fetches read books using API token", "HTTPS/GraphQL")
+Rel(app, nominatim, "Geocodes store search location", "HTTPS/JSON")
+Rel(app, overpass, "Finds nearby record stores and bookstores", "HTTPS/JSON")
 
 @enduml

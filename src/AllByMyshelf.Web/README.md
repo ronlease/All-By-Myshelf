@@ -14,11 +14,14 @@ Runs at `https://localhost:4200`. Requires `src/environments/environment.ts` to 
 cp src/environments/environment.template.ts src/environments/environment.ts
 ```
 
-Then fill in your Auth0 credentials.
+Then fill in your Auth0 credentials and set `apiBaseUrl` to the API address (`https://localhost:7208`).
 
 ## Production build
 
+The production build replaces `environment.ts` with `src/environments/environment.prod.ts`, so create that file too and fill it in:
+
 ```bash
+cp src/environments/environment.template.ts src/environments/environment.prod.ts
 npx ng build --configuration production
 ```
 

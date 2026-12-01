@@ -7,7 +7,7 @@ ASP.NET Core 10 Web API for All By Myshelf. See the [root README](../../README.m
 - .NET 10, ASP.NET Core 10 Web API
 - Entity Framework Core 10 with Npgsql provider (PostgreSQL 17)
 - Auth0 JWT Bearer authentication
-- Swashbuckle 10.x for OpenAPI/Swagger
+- Swashbuckle 11.x for OpenAPI/Swagger
 - `dotnet user-secrets` for local secrets
 - `IHttpClientFactory` for external API clients
 
@@ -17,7 +17,7 @@ This project follows vertical slice architecture — organized by feature, not b
 
 ```
 AllByMyshelf.Api/
-  Common/                   # Shared types (PagedResult, SyncStartResult)
+  Common/                   # Shared types (PagedResult, SyncServiceBase, SyncStartResult)
   Features/
     BoardGameGeek/          # Board games, sync, BoardGameGeek XML API client
     Config/                 # Feature flags (GET /api/v1/config/features)
@@ -25,10 +25,12 @@ AllByMyshelf.Api/
     Hardcover/              # Books, sync, Hardcover GraphQL client
     Settings/               # User settings (theme, API tokens)
     Statistics/             # Unified statistics (music, books, board games)
-    Wantlist/               # Discogs wantlist sync and browsing
+    Wantlist/               # Discogs wantlist browsing
   Infrastructure/
-    Configuration/          # Strongly-typed config classes, DB-backed configuration provider
-    Data/                   # DbContext, EF Core migrations, entity configurations
+    Configuration/          # Database-backed configuration provider
+    Data/                   # DbContext, entity configurations
+    InputSanitizer.cs       # Input sanitizing and log redaction
+  Migrations/               # EF Core migrations
   Models/
     Entities/               # EF Core entity classes
   Program.cs                # Startup, DI, middleware pipeline
@@ -36,7 +38,7 @@ AllByMyshelf.Api/
 
 ## Features
 
-Each feature folder contains a vertical slice with its own:
+Each feature folder is a vertical slice containing the parts it needs from:
 
 - Controller (API endpoints)
 - Service (business logic)
@@ -53,12 +55,15 @@ Each feature folder contains a vertical slice with its own:
 | **Hardcover** | Books collection, sync with Hardcover GraphQL API | [Features/Hardcover/README.md](Features/Hardcover/README.md) |
 | **Settings** | User settings (theme, API tokens) stored in database | [Features/Settings/README.md](Features/Settings/README.md) |
 | **Statistics** | Unified analytics across all collections | [Features/Statistics/README.md](Features/Statistics/README.md) |
-| **Wantlist** | Discogs wantlist sync and browsing | [Features/Wantlist/README.md](Features/Wantlist/README.md) |
+| **Wantlist** | Discogs wantlist browsing | [Features/Wantlist/README.md](Features/Wantlist/README.md) |
 
 ## Infrastructure
 
-- **Configuration/** — Strongly-typed options classes (e.g., `BoardGameGeekOptions`, `DiscogsOptions`, `HardcoverOptions`), database-backed configuration provider
-- **Data/** — `AllByMyshelfDbContext`, EF Core migrations, entity type configurations (`IEntityTypeConfiguration<T>`)
+- **Configuration/** — Database-backed configuration provider (options classes such as `DiscogsOptions` live in their feature folders)
+- **Data/** — `AllByMyshelfDbContext`, entity type configurations (`IEntityTypeConfiguration<T>`)
+- **InputSanitizer.cs** — Input sanitizing and log redaction
+
+EF Core migrations are in `Migrations/`.
 
 ## Running Locally
 
@@ -98,7 +103,7 @@ dotnet ef database update
 ### 4. Run the API
 
 ```bash
-dotnet run --launch-profile https
+dotnet run --no-launch-profile -- --environment Development --urls https://localhost:7208
 ```
 
 API runs at `https://localhost:7208`.
@@ -113,6 +118,7 @@ All endpoints are versioned under `/api/v1/`:
 - `/api/v1/statistics`
 - `/api/v1/config/features`
 - `/api/v1/settings`
+- `/api/v1/sync`
 - `/api/v1/wantlist`
 
 ## Swagger UI
@@ -145,11 +151,11 @@ dotnet ef migrations remove
 
 ## Authentication
 
-All controllers are protected with `[Authorize]` via Auth0 JWT bearer validation. Unauthenticated requests return `401 Unauthorized`.
+All controller endpoints require an Auth0 JWT bearer token, enforced globally with `MapControllers().RequireAuthorization()`. Unauthenticated requests return `401 Unauthorized`.
 
 To authenticate in Swagger:
 1. Click "Authorize" button
-2. Enter `Bearer <your-jwt-token>`
+2. Enter the JWT only (Swagger UI adds the `Bearer` prefix)
 3. Click "Authorize"
 
 ## Health Check
@@ -164,13 +170,13 @@ Returns `200 OK` if the API is running.
 
 ## External API Clients
 
-All external API clients are registered as typed `HttpClient` instances via `IHttpClientFactory`:
+External API clients get their `HttpClient` from `IHttpClientFactory`. `DiscogsClient` and `BoardGameGeekClient` are typed clients; `HardcoverClient` uses a named client.
 
 - **DiscogsClient** — Discogs REST API with rate-limit handling (429 responses)
 - **HardcoverClient** — Hardcover GraphQL API
 - **BoardGameGeekClient** — BoardGameGeek XML API v2
 
-Clients live in their respective feature folders and handle retries, rate limiting, and error responses gracefully.
+Clients live in their respective feature folders. `DiscogsClient` waits and retries on 429, `BoardGameGeekClient` retries the collection request on 202, and `HardcoverClient` does not retry.
 
 ## Testing
 
