@@ -28,23 +28,6 @@
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1"
   },
-  "overrides": {
-    "@humanfs/node": "^0.16.8",
-    "baseline-browser-mapping": "^2.11.26",
-    "body-parser": "^1.20.9",
-    "browserslist": "^4.28.7",
-    "engine.io": "^6.6.9",
-    "fast-uri": "^3.1.9",
-    "hono": "^4.13.9",
-    "picomatch": ">=2.3.2",
-    "postcss": ">=8.5.26",
-    "qs": "^6.16.1",
-    "socket.io-parser": "^4.2.7",
-    "tar": ">=7.5.22",
-    "tmp": ">=0.2.7",
-    "undici": "^7.29.0",
-    "ws": ">=8.21.3"
-  },
   "devDependencies": {
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
