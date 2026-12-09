@@ -1,5 +1,9 @@
 <div class="page-content">
-  <mat-button-toggle-group [ngModel]="storeType()" (ngModelChange)="storeType.set($event); searched.set(false); stores.set([])" style="margin-bottom: 16px;">
+  <mat-button-toggle-group
+    [ngModel]="storeType()"
+    (ngModelChange)="storeType.set($event); searched.set(false); stores.set([])"
+    style="margin-bottom: 16px"
+  >
     <mat-button-toggle value="records">Record Stores</mat-button-toggle>
     <mat-button-toggle value="books">Bookstores</mat-button-toggle>
   </mat-button-toggle-group>
@@ -19,17 +23,23 @@
             placeholder="ZIP code or City, ST"
             type="text"
           />
-          @if (locationForm.controls.location.hasError('required') && locationForm.controls.location.touched) {
+          @if (
+            locationForm.controls.location.hasError('required') &&
+            locationForm.controls.location.touched
+          ) {
             <mat-error>A location is required</mat-error>
           }
-          @if (locationForm.controls.location.hasError('usLocationRequired') && locationForm.controls.location.touched) {
-            <mat-error>Enter a US ZIP code (e.g. 97201) or city and state (e.g. Portland, OR)</mat-error>
+          @if (
+            locationForm.controls.location.hasError('usLocationRequired') &&
+            locationForm.controls.location.touched
+          ) {
+            <mat-error
+              >Enter a US ZIP code (e.g. 97201) or city and state (e.g. Portland, OR)</mat-error
+            >
           }
         </mat-form-field>
 
-        <button mat-raised-button color="primary" type="submit">
-          Find Stores
-        </button>
+        <button mat-raised-button color="primary" type="submit">Find Stores</button>
       </form>
     </mat-card-content>
   </mat-card>
@@ -47,7 +57,10 @@
   } @else if (searched() && stores().length === 0) {
     <mat-card class="mat-elevation-z2">
       <mat-card-content>
-        <p class="empty-state">No {{ storeType() === 'records' ? 'independent record stores' : 'bookstores' }} found near that location.</p>
+        <p class="empty-state">
+          No {{ storeType() === 'records' ? 'independent record stores' : 'bookstores' }} found near
+          that location.
+        </p>
       </mat-card-content>
     </mat-card>
   } @else if (stores().length > 0) {

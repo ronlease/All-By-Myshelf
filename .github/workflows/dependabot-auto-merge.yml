@@ -40,3 +40,19 @@ jobs:
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Explain why auto-merge was skipped
+        if: |
+          !endsWith(steps.metadata.outputs.dependency-group, '-minor-and-patch') &&
+          (steps.metadata.outputs.dependency-group != '' ||
+           (steps.metadata.outputs.update-type != 'version-update:semver-minor' &&
+            steps.metadata.outputs.update-type != 'version-update:semver-patch'))
+        env:
+          DEPENDENCY_GROUP: ${{ steps.metadata.outputs.dependency-group }}
+          DEPENDENCY_NAMES: ${{ steps.metadata.outputs.dependency-names }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          echo "Auto-merge skipped; this PR needs a human review."
+          echo "  dependency-group: '${DEPENDENCY_GROUP}'"
+          echo "  update-type:      '${UPDATE_TYPE}'"
+          echo "  dependencies:     ${DEPENDENCY_NAMES}"

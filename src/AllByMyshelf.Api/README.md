@@ -1,11 +1,11 @@
 # AllByMyshelf.Api
 
-ASP.NET Core 10 Web API for All By Myshelf. See the [root README](../../README.md) for full setup instructions.
+ASP.NET Core 11 Web API for All By Myshelf. See the [root README](../../README.md) for full setup instructions.
 
 ## Tech Stack
 
-- .NET 10, ASP.NET Core 10 Web API
-- Entity Framework Core 10 with Npgsql provider (PostgreSQL 17)
+- .NET 11, ASP.NET Core 11 Web API
+- Entity Framework Core 11 with Npgsql provider (PostgreSQL 17)
 - Auth0 JWT Bearer authentication
 - Swashbuckle 11.x for OpenAPI/Swagger
 - `dotnet user-secrets` for local secrets
@@ -69,7 +69,7 @@ EF Core migrations are in `Migrations/`.
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - PostgreSQL 17 (via Docker Compose or local install)
 
 ### 1. Start the database

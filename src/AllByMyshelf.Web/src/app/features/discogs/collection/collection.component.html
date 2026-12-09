@@ -4,9 +4,18 @@
       <h3>Recently Added</h3>
       <div class="recently-added-row">
         @for (release of recentReleases(); track release.id) {
-          <mat-card class="recent-card mat-elevation-z2" (click)="onRowClick(release)" tabindex="0" (keydown.enter)="onRowClick(release)">
+          <mat-card
+            class="recent-card mat-elevation-z2"
+            (click)="onRowClick(release)"
+            tabindex="0"
+            (keydown.enter)="onRowClick(release)"
+          >
             @if (release.thumbnailUrl) {
-              <img [src]="release.thumbnailUrl" [alt]="release.title + ' thumbnail'" class="recent-thumbnail" />
+              <img
+                [src]="release.thumbnailUrl"
+                [alt]="release.title + ' thumbnail'"
+                class="recent-thumbnail"
+              />
             }
             <mat-card-content>
               <div class="recent-title">{{ release.title }}</div>
@@ -30,12 +39,20 @@
   <div class="collection-controls">
     <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Search</mat-label>
-      <input matInput [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event); onSearchChange()" placeholder="Search all fields…" />
+      <input
+        matInput
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event); onSearchChange()"
+        placeholder="Search all fields…"
+      />
     </mat-form-field>
 
     <mat-form-field class="group-by-field" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Group by</mat-label>
-      <mat-select [ngModel]="groupByField()" (ngModelChange)="groupByField.set($event); onGroupByChange()">
+      <mat-select
+        [ngModel]="groupByField()"
+        (ngModelChange)="groupByField.set($event); onGroupByChange()"
+      >
         @for (option of groupByOptions; track option.value) {
           <mat-option [value]="option.value">{{ option.label }}</mat-option>
         }
@@ -51,7 +68,8 @@
     <mat-card>
       <mat-card-content>
         <p class="empty-state">
-          No releases found. Try adjusting your search or filters, or run a sync to import your Discogs records.
+          No releases found. Try adjusting your search or filters, or run a sync to import your
+          Discogs records.
         </p>
       </mat-card-content>
     </mat-card>
@@ -65,7 +83,10 @@
       >
         <mat-expansion-panel-header>
           <mat-panel-title>{{ group.key }}</mat-panel-title>
-          <mat-panel-description>{{ group.items.length }} {{ group.items.length === 1 ? 'release' : 'releases' }}</mat-panel-description>
+          <mat-panel-description
+            >{{ group.items.length }}
+            {{ group.items.length === 1 ? 'release' : 'releases' }}</mat-panel-description
+          >
         </mat-expansion-panel-header>
 
         <table mat-table [dataSource]="group.items" class="collection-table">
@@ -73,7 +94,11 @@
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let release" class="thumbnail-cell">
               @if (release.thumbnailUrl) {
-                <img [src]="release.thumbnailUrl" [alt]="release.title + ' thumbnail'" class="release-thumbnail" />
+                <img
+                  [src]="release.thumbnailUrl"
+                  [alt]="release.title + ' thumbnail'"
+                  class="release-thumbnail"
+                />
               }
             </td>
           </ng-container>
@@ -105,31 +130,58 @@
           </ng-container>
           <ng-container matColumnDef="format">
             <th mat-header-cell *matHeaderCellDef>Format</th>
-            <td mat-cell *matCellDef="let release"><mat-icon>{{ release.format | formatIcon }}</mat-icon> {{ release.format }}</td>
+            <td mat-cell *matCellDef="let release">
+              <mat-icon>{{ release.format | formatIcon }}</mat-icon> {{ release.format }}
+            </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowClick(row)"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            (click)="onRowClick(row)"
+          ></tr>
         </table>
       </mat-expansion-panel>
     }
   } @else {
-    <table mat-table [dataSource]="pagedReleases" matSort [matSortActive]="sortActive()" [matSortDirection]="sortDirection()" (matSortChange)="onSortChange($event)" class="collection-table mat-elevation-z2">
-
+    <table
+      mat-table
+      [dataSource]="pagedReleases"
+      matSort
+      [matSortActive]="sortActive()"
+      [matSortDirection]="sortDirection()"
+      (matSortChange)="onSortChange($event)"
+      class="collection-table mat-elevation-z2"
+    >
       <ng-container matColumnDef="thumbnail">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let release" class="thumbnail-cell">
           @if (release.thumbnailUrl) {
-            <img [src]="release.thumbnailUrl" [alt]="release.title + ' thumbnail'" class="release-thumbnail" />
+            <img
+              [src]="release.thumbnailUrl"
+              [alt]="release.title + ' thumbnail'"
+              class="release-thumbnail"
+            />
           }
         </td>
       </ng-container>
 
       <ng-container matColumnDef="artist">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          <div class="col-header-row" tabindex="0" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+          <div
+            class="col-header-row"
+            tabindex="0"
+            (click)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+          >
             <span [class.filter-active]="hasActiveFilter('artist')">Artist</span>
             <mat-form-field class="col-filter-field" appearance="outline" subscriptSizing="dynamic">
-              <mat-select multiple panelClass="col-filter-panel" [value]="artistFilter()" (selectionChange)="onColumnFilterChange('artist', $event.value)">
+              <mat-select
+                multiple
+                panelClass="col-filter-panel"
+                [value]="artistFilter()"
+                (selectionChange)="onColumnFilterChange('artist', $event.value)"
+              >
                 <mat-select-trigger>▾</mat-select-trigger>
                 @for (val of distinctValues('artist'); track val) {
                   <mat-option [value]="val">{{ val }}</mat-option>
@@ -158,10 +210,20 @@
 
       <ng-container matColumnDef="genre">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          <div class="col-header-row" tabindex="0" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+          <div
+            class="col-header-row"
+            tabindex="0"
+            (click)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+          >
             <span [class.filter-active]="hasActiveFilter('genre')">Genre</span>
             <mat-form-field class="col-filter-field" appearance="outline" subscriptSizing="dynamic">
-              <mat-select multiple panelClass="col-filter-panel" [value]="genreFilter()" (selectionChange)="onColumnFilterChange('genre', $event.value)">
+              <mat-select
+                multiple
+                panelClass="col-filter-panel"
+                [value]="genreFilter()"
+                (selectionChange)="onColumnFilterChange('genre', $event.value)"
+              >
                 <mat-select-trigger>▾</mat-select-trigger>
                 @for (val of distinctValues('genre'); track val) {
                   <mat-option [value]="val">{{ val }}</mat-option>
@@ -175,10 +237,20 @@
 
       <ng-container matColumnDef="year">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          <div class="col-header-row" tabindex="0" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+          <div
+            class="col-header-row"
+            tabindex="0"
+            (click)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+          >
             <span [class.filter-active]="hasActiveFilter('year')">Year</span>
             <mat-form-field class="col-filter-field" appearance="outline" subscriptSizing="dynamic">
-              <mat-select multiple panelClass="col-filter-panel" [value]="yearFilter()" (selectionChange)="onColumnFilterChange('year', $event.value)">
+              <mat-select
+                multiple
+                panelClass="col-filter-panel"
+                [value]="yearFilter()"
+                (selectionChange)="onColumnFilterChange('year', $event.value)"
+              >
                 <mat-select-trigger>▾</mat-select-trigger>
                 @for (val of distinctValues('year'); track val) {
                   <mat-option [value]="val">{{ val }}</mat-option>
@@ -192,10 +264,20 @@
 
       <ng-container matColumnDef="format">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          <div class="col-header-row" tabindex="0" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+          <div
+            class="col-header-row"
+            tabindex="0"
+            (click)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+          >
             <span [class.filter-active]="hasActiveFilter('format')">Format</span>
             <mat-form-field class="col-filter-field" appearance="outline" subscriptSizing="dynamic">
-              <mat-select multiple panelClass="col-filter-panel" [value]="formatFilter()" (selectionChange)="onColumnFilterChange('format', $event.value)">
+              <mat-select
+                multiple
+                panelClass="col-filter-panel"
+                [value]="formatFilter()"
+                (selectionChange)="onColumnFilterChange('format', $event.value)"
+              >
                 <mat-select-trigger>▾</mat-select-trigger>
                 @for (val of distinctValues('format'); track val) {
                   <mat-option [value]="val">{{ val }}</mat-option>
@@ -204,11 +286,13 @@
             </mat-form-field>
           </div>
         </th>
-        <td mat-cell *matCellDef="let release"><mat-icon>{{ release.format | formatIcon }}</mat-icon> {{ release.format }}</td>
+        <td mat-cell *matCellDef="let release">
+          <mat-icon>{{ release.format | formatIcon }}</mat-icon> {{ release.format }}
+        </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowClick(row)"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="onRowClick(row)"></tr>
     </table>
 
     <mat-paginator

@@ -53,7 +53,9 @@ export class BoardGameGeekService {
       .set('page', page.toString())
       .set('pageSize', pageSize.toString());
 
-    return this.http.get<PagedResult<BoardGameDto>>(`${this.baseUrl}/api/v1/boardgames`, { params });
+    return this.http.get<PagedResult<BoardGameDto>>(`${this.baseUrl}/api/v1/boardgames`, {
+      params,
+    });
   }
 
   getRandomBoardGame(): Observable<BoardGameDto> {
@@ -67,7 +69,7 @@ export class BoardGameGeekService {
   triggerSync(): Observable<HttpResponse<string>> {
     return this.http.post(`${this.baseUrl}/api/v1/boardgames/sync`, null, {
       observe: 'response',
-      responseType: 'text'
+      responseType: 'text',
     });
   }
 }

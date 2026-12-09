@@ -9,8 +9,13 @@ on:
 permissions:
   contents: read
 
+# The only lines that differ between repositories that share this pipeline.
+env:
+  SOLUTION: AllByMyshelf.slnx
+  WEB_DIR: src/AllByMyshelf.Web
+
 jobs:
-  # ── .NET: restore, build, and test (unit + integration) ───────────────────
+  # -- .NET: restore, build, and test (unit + integration) --------------------
   dotnet-build-test:
     name: .NET Build & Test
     runs-on: ubuntu-latest
@@ -19,10 +24,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 10
+      - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -32,27 +37,34 @@ jobs:
           restore-keys: nuget-
 
       - name: Restore dependencies
-        run: dotnet restore AllByMyshelf.slnx
+        run: dotnet restore "$SOLUTION"
 
       - name: Build
-        run: dotnet build AllByMyshelf.slnx --no-restore --configuration Release
+        run: dotnet build "$SOLUTION" --no-restore --configuration Release
 
-      - name: Run tests
-        run: dotnet test AllByMyshelf.slnx --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./test-results --collect:"XPlat Code Coverage" --settings coverlet.runsettings
+      - name: Run tests with coverage
+        run: >
+          dotnet test "$SOLUTION"
+          --no-build --configuration Release --verbosity normal
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory ./test-results
+          --collect:"XPlat Code Coverage"
+          --settings coverlet.runsettings
 
       - name: Install ReportGenerator
         run: dotnet tool install -g dotnet-reportgenerator-globaltool
 
-      - name: Generate coverage report and check threshold
+      - name: Generate coverage report and enforce 90% threshold
         run: |
-          reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:./coverage-report -reporttypes:"TextSummary;Html"
+          reportgenerator \
+            -reports:"**/coverage.cobertura.xml" \
+            -targetdir:./coverage-report \
+            -reporttypes:"TextSummary;Html"
           cat ./coverage-report/Summary.txt
 
-          # Extract line coverage percentage (handles both "86%" and "86.5%")
           line_coverage=$(grep "Line coverage:" ./coverage-report/Summary.txt | grep -oP '\d+\.?\d*(?=%)')
           echo "Line coverage: ${line_coverage}%"
 
-          # Check if coverage meets threshold
           if (( $(echo "$line_coverage < 90" | bc -l) )); then
             echo "ERROR: Code coverage (${line_coverage}%) is below the required threshold of 90%"
             exit 1
@@ -76,7 +88,7 @@ jobs:
           path: ./coverage-report/
           retention-days: 7
 
-  # ── .NET: format check ────────────────────────────────────────────────────
+  # -- .NET: format check ----------------------------------------------------
   dotnet-format:
     name: .NET Format Check
     runs-on: ubuntu-latest
@@ -85,10 +97,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 10
+      - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -98,12 +110,24 @@ jobs:
           restore-keys: nuget-
 
       - name: Restore dependencies
-        run: dotnet restore AllByMyshelf.slnx
+        run: dotnet restore "$SOLUTION"
 
       - name: Check formatting
-        run: dotnet format AllByMyshelf.slnx --verify-no-changes --verbosity diagnostic
+        run: dotnet format "$SOLUTION" --verify-no-changes --verbosity diagnostic
 
-  # ── .NET: dependency vulnerability scan ───────────────────────────────────
+  # -- C4: committed PNGs match their .puml sources ---------------------------
+  c4-render-check:
+    name: C4 Render Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Verify rendered diagrams are current
+        run: ./scripts/render-c4.sh --check
+
+  # -- .NET: dependency vulnerability scan -----------------------------------
   dotnet-dependency-scan:
     name: .NET Dependency Scan
     runs-on: ubuntu-latest
@@ -112,10 +136,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 10
+      - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -125,93 +149,36 @@ jobs:
           restore-keys: nuget-
 
       - name: Restore dependencies
-        run: dotnet restore AllByMyshelf.slnx
+        run: dotnet restore "$SOLUTION"
 
       - name: Scan for vulnerable packages
         run: |
-          output=$(dotnet list AllByMyshelf.slnx package --vulnerable --include-transitive 2>&1)
+          output=$(dotnet list "$SOLUTION" package --vulnerable --include-transitive 2>&1)
           echo "$output"
           if echo "$output" | grep -qi "has the following vulnerable packages"; then
             echo "Vulnerable packages detected. Failing the build."
             exit 1
           fi
 
-  # ── Angular: production build ──────────────────────────────────────────────
-  angular-build:
-    name: Angular Build
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: src/AllByMyshelf.Web
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "npm"
-          cache-dependency-path: src/AllByMyshelf.Web/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Create environment files
-        run: |
-          cp src/environments/environment.template.ts src/environments/environment.ts
-          cp src/environments/environment.template.ts src/environments/environment.prod.ts
-
-      - name: Build (production)
-        run: npx ng build --configuration production
-
-  # ── npm: audit production deps for high/critical vulnerabilities ──────────────────────────
-  npm-audit:
-    name: npm Audit
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: src/AllByMyshelf.Web
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "npm"
-          cache-dependency-path: src/AllByMyshelf.Web/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Audit dependencies
-        run: npm audit --omit=dev --audit-level=high
-
-  # ── Angular: lint ─────────────────────────────────────────────────────────
+  # -- Angular: lint ---------------------------------------------------------
   angular-lint:
     name: Angular Lint
     runs-on: ubuntu-latest
 
     defaults:
       run:
-        working-directory: src/AllByMyshelf.Web
+        working-directory: ${{ env.WEB_DIR }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node 24
+      - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version-file: .nvmrc
           cache: "npm"
-          cache-dependency-path: src/AllByMyshelf.Web/package-lock.json
+          cache-dependency-path: ${{ env.WEB_DIR }}/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -219,46 +186,146 @@ jobs:
       - name: Lint
         run: npx ng lint
 
-  # ── Angular: unit tests ────────────────────────────────────────────────────
-  angular-test:
-    name: Angular Unit Tests
+      - name: Check formatting (Prettier)
+        run: npx prettier --check "src/**/*.{ts,html,scss}"
+
+  # -- Angular: unit tests with coverage gate ---------------------------------
+  # The Vitest suite runs through the first-party @angular/build:unit-test
+  # builder. coverageThresholds in angular.json enforce the 90% gate.
+
+    name: Angular Test & Coverage
     runs-on: ubuntu-latest
 
     defaults:
       run:
-        working-directory: src/AllByMyshelf.Web
+        working-directory: ${{ env.WEB_DIR }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node 24
+      - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version-file: .nvmrc
           cache: "npm"
-          cache-dependency-path: src/AllByMyshelf.Web/package-lock.json
+          cache-dependency-path: ${{ env.WEB_DIR }}/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Create environment files
+      - name: Create environment files from the template, if the app has one
         run: |
-          cp src/environments/environment.template.ts src/environments/environment.ts
-          cp src/environments/environment.template.ts src/environments/environment.prod.ts
+          if [ -f src/environments/environment.template.ts ]; then
+            cp src/environments/environment.template.ts src/environments/environment.ts
+            cp src/environments/environment.template.ts src/environments/environment.prod.ts
+          fi
 
-      - name: Run unit tests
-        run: npx ng test --watch=false
+      - name: Run tests with coverage
+        run: npx ng test --no-watch --coverage
 
-      - name: Upload test results
+      - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: angular-coverage
-          path: src/AllByMyshelf.Web/coverage/
+          name: angular-coverage-report
+          path: ${{ env.WEB_DIR }}/coverage/
           retention-days: 7
 
-  # ── Secret scanning via Gitleaks ──────────────────────────────────────────
+  # -- Angular: XSS sink guard -----------------------------------------------
+  # Fails the build if any frontend source introduces an XSS sink. The apps
+  # render third-party data and rely on Angular's default HTML-escaping. If a
+  # genuine use arises, add a narrow exception to the pattern with a comment.
+
+    name: Angular XSS Sink Guard
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Scan for XSS sinks
+        run: |
+          set +e
+          matches=$(grep -rEn \
+            --include='*.ts' --include='*.html' \
+            --exclude-dir=node_modules \
+            --exclude-dir=dist \
+            --exclude-dir=.angular \
+            'innerHTML|bypassSecurityTrust|\beval[[:space:]]*\(|\bnew[[:space:]]+Function[[:space:]]*\(' \
+            "$WEB_DIR/src")
+          status=$?
+          if [ $status -eq 0 ]; then
+            echo "ERROR: forbidden XSS sink pattern(s) found in the Angular source:"
+            echo "$matches"
+            echo ""
+            echo "Third-party content must render through Angular's default"
+            echo "HTML-escaping. If you truly need one of these patterns,"
+            echo "document the reason in a PR comment and add a narrow exception here."
+            exit 1
+          fi
+          echo "No XSS sinks detected."
+
+  # -- Angular: production build ---------------------------------------------
+  angular-build:
+    name: Angular Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ${{ env.WEB_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "npm"
+          cache-dependency-path: ${{ env.WEB_DIR }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create environment files from the template, if the app has one
+        run: |
+          if [ -f src/environments/environment.template.ts ]; then
+            cp src/environments/environment.template.ts src/environments/environment.ts
+            cp src/environments/environment.template.ts src/environments/environment.prod.ts
+          fi
+
+      - name: Build (production)
+        run: npx ng build --configuration production
+
+  # -- npm: audit production dependencies for high/critical vulnerabilities --------------------------
+  npm-audit:
+    name: npm Audit
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ${{ env.WEB_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "npm"
+          cache-dependency-path: ${{ env.WEB_DIR }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  # -- Secret scanning via Gitleaks ------------------------------------------
   secret-scan:
     name: Secret Scan
     runs-on: ubuntu-latest

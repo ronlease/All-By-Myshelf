@@ -16,10 +16,7 @@ export class FeaturesService {
 
   private readonly refreshTrigger$ = new ReplaySubject<void>(1);
   private readonly features$: Observable<FeaturesDto> = this.refreshTrigger$.pipe(
-    switchMap(() =>
-      this.http
-        .get<FeaturesDto>(`${this.baseUrl}/api/v1/config/features`)
-    ),
+    switchMap(() => this.http.get<FeaturesDto>(`${this.baseUrl}/api/v1/config/features`)),
     shareReplay(1),
   );
 
