@@ -14,13 +14,25 @@ updates:
     target-branch: main
     open-pull-requests-limit: 5
     groups:
+      # A dependency joins the first group it matches, so this one stays on top.
+      nuget-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Related packages must move together on a major version.
       efcore:
         patterns:
           - "Microsoft.EntityFrameworkCore*"
           - "Npgsql.EntityFrameworkCore*"
+        update-types:
+          - "major"
       aspnetcore:
         patterns:
           - "Microsoft.AspNetCore*"
+        update-types:
+          - "major"
 
   # npm packages for the Angular frontend
   - package-ecosystem: npm
@@ -30,13 +42,18 @@ updates:
     target-branch: main
     open-pull-requests-limit: 5
     groups:
+      # A dependency joins the first group it matches, so this one stays on top.
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
       angular:
         patterns:
           - "@angular/*"
-      angular-material:
-        patterns:
-          - "@angular/material"
-          - "@angular/cdk"
+        update-types:
+          - "major"
     ignore:
       # Angular 22 hard-pins TypeScript: @angular/build and @angular/compiler-cli
       # both declare a peer range of ">=6.0 <6.1", so a major TypeScript bump
@@ -53,6 +70,15 @@ updates:
     target-branch: main
     open-pull-requests-limit: 5
     groups:
-      github-actions:
+      # A dependency joins the first group it matches, so this one stays on top.
+      github-actions-minor-and-patch:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      github-actions-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
