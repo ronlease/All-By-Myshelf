@@ -20,7 +20,7 @@ Container_Boundary(web, "Web App — Angular 22") {
     Component(settingsService, "SettingsService", "Core Service", "CRUD for settings via /api/v1/settings")
 }
 
-Container(api, "API", "ASP.NET Core 10 Web API")
+Container(api, "API", "ASP.NET Core 11 Web API")
 System_Ext(nominatim, "OpenStreetMap Nominatim", "Geocodes US locations for the store finder.")
 System_Ext(overpass, "Overpass API", "OpenStreetMap query service used to find nearby record stores and bookstores.")
 

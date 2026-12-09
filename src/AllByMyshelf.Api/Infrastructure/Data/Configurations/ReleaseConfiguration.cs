@@ -34,7 +34,7 @@ public class ReleaseConfiguration : IEntityTypeConfiguration<Release>
         builder.Property(r => r.AddedAt)
             .HasColumnName("added_at");
 
-        builder.Property(r => r.Artists)
+        builder.PrimitiveCollection(r => r.Artists)
             .HasColumnName("artists")
             .HasColumnType("text[]")
             .IsRequired();
@@ -90,7 +90,7 @@ public class ReleaseConfiguration : IEntityTypeConfiguration<Release>
             .HasColumnName("last_synced_at")
             .IsRequired();
 
-        builder.Property(r => r.TrackArtists)
+        builder.PrimitiveCollection(r => r.TrackArtists)
             .HasColumnName("track_artists")
             .HasColumnType("text[]");
     }

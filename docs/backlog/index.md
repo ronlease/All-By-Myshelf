@@ -89,3 +89,4 @@ Status values: Backlog, Proposed, In Progress, Blocked, Done.
 | [ABM-081](archive/ABM-081.md) | Replace Karma with Vitest | Done | Medium |
 | [ABM-082](archive/ABM-082.md) | Review version pins | Done | Low |
 | [ABM-083](archive/ABM-083.md) | Adopt the I-Feel-Fine Claude Code Plugins | Done | Medium |
+| [ABM-084](archive/ABM-084.md) | Upgrade to .NET 11 and Node 26 LTS | Done | Medium |

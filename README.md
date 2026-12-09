@@ -21,7 +21,7 @@ A personal collection dashboard that aggregates data from external APIs (Discogs
 
 ## Tech Stack
 
-- **API:** ASP.NET Core 10, Entity Framework Core 10, PostgreSQL 17
+- **API:** ASP.NET Core 11, Entity Framework Core 11, PostgreSQL 17
 - **Frontend:** Angular 22, standalone components, Angular Material
 - **Auth:** Auth0 (single user)
 - **Testing:** xUnit, FluentAssertions, Moq
@@ -30,8 +30,8 @@ A personal collection dashboard that aggregates data from external APIs (Discogs
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Node.js 24](https://nodejs.org/) (24.15.0 or newer — see `.nvmrc`; CI builds on the same major)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+- [Node.js 26](https://nodejs.org/) (26.15.0 or newer — see `.nvmrc`; CI builds on the same major)
 - [Docker](https://www.docker.com/) with Docker Compose plugin
 - A trusted HTTPS development certificate (`dotnet dev-certs https --trust`)
 - [Claude Code](https://claude.ai/code) (optional, for AI-assisted development)

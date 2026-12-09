@@ -19,7 +19,7 @@ public class TrackConfiguration : IEntityTypeConfiguration<Track>
             .HasColumnName("id")
             .ValueGeneratedNever();
 
-        builder.Property(t => t.Artists)
+        builder.PrimitiveCollection(t => t.Artists)
             .HasColumnName("artists")
             .HasColumnType("text[]");
 

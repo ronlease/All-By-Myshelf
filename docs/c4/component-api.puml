@@ -3,7 +3,7 @@
 
 title Component Diagram — API Container
 
-Container_Boundary(api, "API — ASP.NET Core 10 Web API") {
+Container_Boundary(api, "API — ASP.NET Core 11 Web API") {
     Component(boardGameGeek, "BoardGameGeek", "Controller, Service, Repository, Client", "Board game list, detail, random pick, sync trigger, and BoardGameGeek XML API client")
     Component(config, "Config", "Controller", "Feature flag endpoint — reports which integrations are enabled")
     Component(discogs, "Discogs", "Controller, Service, Repository, Client", "Vinyl release browsing, notes/ratings, resync, sync trigger, wantlist sync, duplicates, maintenance, and Discogs API client")
