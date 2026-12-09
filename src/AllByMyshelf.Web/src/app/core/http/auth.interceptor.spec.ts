@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '@auth0/auth0-angular';
 import { Observable, of, throwError } from 'rxjs';
+import { Mock } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { authInterceptor } from './auth.interceptor';
@@ -44,12 +45,12 @@ const otherRequests: UrlCase[] = [
 
 describe('authInterceptor', () => {
   const configuredApiBaseUrl = environment.apiBaseUrl;
-  let getAccessTokenSilently: jasmine.Spy<() => Observable<string>>;
+  let getAccessTokenSilently: Mock<() => Observable<string>>;
   let http: HttpClient;
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {
-    getAccessTokenSilently = jasmine.createSpy('getAccessTokenSilently').and.returnValue(of('test-token'));
+    getAccessTokenSilently = vi.fn(() => of('test-token'));
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
@@ -94,7 +95,7 @@ describe('authInterceptor', () => {
         http.get(requestUrl).subscribe();
 
         const { request } = httpTesting.expectOne(requestUrl);
-        expect(request.headers.has('Authorization')).toBeFalse();
+        expect(request.headers.has('Authorization')).toBe(false);
         expect(getAccessTokenSilently).not.toHaveBeenCalled();
       });
     }
@@ -111,7 +112,7 @@ describe('authInterceptor', () => {
     });
 
     it('sends the request even when Auth0 cannot issue a token', () => {
-      getAccessTokenSilently.and.returnValue(throwError(() => new Error('login_required')));
+      getAccessTokenSilently.mockReturnValue(throwError(() => new Error('login_required')));
       const url = 'https://nominatim.openstreetmap.org/search';
       let failure: unknown;
 

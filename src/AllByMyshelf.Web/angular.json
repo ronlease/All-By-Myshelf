@@ -104,16 +104,16 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "polyfills": [],
-            "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.scss"],
-            "scripts": [],
-            "karmaConfig": "karma.conf.js",
-            "codeCoverage": true
+            "coverage": true,
+            "coverageReporters": ["html", "text-summary"],
+            "coverageThresholds": {
+              "branches": 90,
+              "functions": 90,
+              "lines": 90,
+              "statements": 90
+            }
           }
         }
       }
