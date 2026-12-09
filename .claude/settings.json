@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/*.pfx)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(dotnet ef database update:*)",
+      "Bash(dotnet ef migrations remove:*)",
+      "Bash(docker compose down:*)"
+    ]
+  },
+  "enabledPlugins": {
+    "core@i-feel-fine": true,
+    "dotnet-angular@i-feel-fine": true
+  },
+  "extraKnownMarketplaces": {
+    "i-feel-fine": {
+      "source": {
+        "source": "github",
+        "repo": "ronlease/I-Feel-Fine"
+      }
+    }
+  }
+}

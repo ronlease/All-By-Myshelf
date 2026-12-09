@@ -1,0 +1,6 @@
+{
+  "backlogDir": "docs/backlog",
+  "backlogPrefix": "ABM",
+  "solution": "AllByMyshelf.slnx",
+  "webDir": "src/AllByMyshelf.Web"
+}
