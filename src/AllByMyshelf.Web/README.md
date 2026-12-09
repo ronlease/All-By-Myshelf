@@ -27,6 +27,11 @@ npx ng build --configuration production
 
 ## Running tests
 
+Unit tests run on [Vitest](https://vitest.dev) with jsdom, so no browser is needed.
+
 ```bash
-npx ng test
+npx ng test                 # watch mode in an interactive terminal
+npx ng test --watch=false   # single run, as in CI
 ```
+
+Each run writes a coverage report to `coverage/` and fails below 90% statements, branches, functions or lines.
