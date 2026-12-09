@@ -141,25 +141,27 @@ All-By-Myshelf/
     AllByMyshelf.Unit/        # xUnit unit tests
     AllByMyshelf.Integration/ # xUnit integration tests
   docs/
-    backlog.md                # Product backlog
+    backlog/                  # Product backlog (index, items, archive)
     c4/                       # PlantUML C4 architecture diagrams
+    domain.md                 # Domain rules
   .claude/
-    CLAUDE.md                 # Claude Code orchestration config
-    agents/                   # Claude Code agent definitions
+    CLAUDE.md                 # Claude Code project instructions
+    ifeelfine.json            # Plugin hook and skill configuration
+    settings.json             # Plugins and permissions
   docker-compose.yml
 ```
 
 ## AI-Assisted Development
 
-This project uses [Claude Code](https://claude.ai/code) with a multi-agent setup. Agents are defined in `.claude/agents/` and orchestrated via `.claude/CLAUDE.md`.
+This project uses [Claude Code](https://claude.ai/code) with the `core` and `dotnet-angular` plugins from [I-Feel-Fine](https://github.com/ronlease/I-Feel-Fine). Project rules live in `.claude/CLAUDE.md` and `docs/domain.md`.
 
-| Agent | Responsibility |
-|---|---|
-| Product Owner | Backlog and acceptance criteria |
-| Architect | OpenAPI spec and C4 diagrams |
-| Backend Engineer | API implementation |
-| Frontend Engineer | Angular implementation |
-| QA Engineer | Gherkin scenarios and xUnit tests |
+Install once per machine, from the repository root. The hooks need `bash` and `jq`.
+
+```bash
+claude plugin marketplace add ronlease/I-Feel-Fine
+claude plugin install core@i-feel-fine --scope project
+claude plugin install dotnet-angular@i-feel-fine --scope project
+```
 
 ## External APIs
 

@@ -1,85 +1,80 @@
-# All By Myshelf — Claude Code Orchestration
+# All By Myshelf
 
-## Project Overview
-All By Myshelf is a personal collection dashboard that aggregates data from external APIs
-(Discogs, Hardcover, BoardGameGeek, and others) into a single read-only view. It is a
-single-user application.
+A single-user, read-only dashboard that aggregates personal collections from external APIs
+(Discogs, Hardcover, BoardGameGeek). Runs locally with Docker Compose; AWS is planned.
 
-## Tech Stack
-- **API:** ASP.NET Core 10 Web API, Entity Framework Core 10, PostgreSQL
-- **Frontend:** Angular 22, standalone components, Angular Material
-- **Auth:** Auth0 (single user)
-- **Testing:** xUnit, Gherkin-style naming, FluentAssertions, Moq
-- **Documentation:** Swashbuckle (OpenAPI/Swagger), PlantUML (C4 models)
-- **Infrastructure:** Docker, Docker Compose, AWS (future)
-- **Secrets:** dotnet user-secrets (local), AWS Secrets Manager (cloud, future)
+Domain rules: [docs/domain.md](../docs/domain.md). Read it before touching sync, entities,
+statistics or authentication.
 
-## Repository Structure
+## Stack
+
+- ASP.NET Core 10 Web API, Entity Framework Core 10, PostgreSQL
+- Angular 22 (standalone components), Angular Material
+- Auth0 (single user)
+- xUnit, FluentAssertions, Moq; Vitest for the web app
+- Swashbuckle (OpenAPI), PlantUML C4
+
+## Commands
+
+Run from the repo root.
+
 ```
-AllByMyshelf/
-  src/
-    AllByMyshelf.Api/         # ASP.NET Core 10 Web API
-    AllByMyshelf.Web/         # Angular 22 frontend
-  tests/
-    AllByMyshelf.Unit/        # xUnit unit tests
-    AllByMyshelf.Integration/ # xUnit integration tests (EF Core in-memory)
-  docs/
-    backlog.md                # Owned by Product Owner agent
-    c4/                       # PlantUML C4 model files
-  docker-compose.yml
-  .claude/
-    agents/
+dotnet build AllByMyshelf.slnx
+dotnet test AllByMyshelf.slnx --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./test-results
+dotnet format AllByMyshelf.slnx --verify-no-changes
 ```
 
-## Agent Roster
-| Agent | File | Responsibility |
-|---|---|---|
-| Product Owner | `product-owner.md` | Backlog, business problems, acceptance criteria |
-| Architect | `architect.md` | Swashbuckle OpenAPI, PlantUML C4 models |
-| Backend Engineer | `backend-engineer.md` | .NET 10 API implementation |
-| Frontend Engineer | `frontend-engineer.md` | Angular 22 implementation |
-| QA Engineer | `qa-engineer.md` | Gherkin scenarios, xUnit tests |
+Run from `src/AllByMyshelf.Web`.
+
+```
+npx ng build
+npx ng test --watch=false
+npx ng lint
+```
+
+EF Core: the data project and startup project are both `src/AllByMyshelf.Api`. The database
+runs from `docker-compose.yml`.
 
 ## Workflow
-- Workflow is fluid. Any agent may be invoked at any time.
-- Agents may edit files directly without asking for approval.
-- The Backend Engineer and QA Engineer work alongside each other:
-  the Engineer implements a feature, QA immediately writes tests for it before moving on.
-- The Architect generates and updates OpenAPI specs and C4 models after API changes.
-- The Product Owner owns `docs/backlog.md` exclusively.
-- Commit locally freely as work progresses. Only push to origin or open/update PRs when explicitly asked.
-- **Never commit directly to main.** Always create a feature branch and commit there.
-- "Backlog" always means `docs/backlog.md` (ABM-xxx items). The public hosting backlog
-  (`docs/backlog-public-hosting.md`, PUB-xxx items) is only referenced when explicitly stated.
 
-## Routing Rules
-- "backlog", "story", "feature request", "business problem" → Product Owner
-- "C4", "diagram", "architecture", "swagger", "openapi" → Architect
-- "implement", "endpoint", "controller", "service", "repository", "EF", "migration" → Backend Engineer
-- "component", "angular", "frontend", "UI", "page", "route" → Frontend Engineer
-- "test", "gherkin", "scenario", "given/when/then", "coverage" → QA Engineer
+- Work in thin vertical slices. One backlog item is one slice.
+- "Backlog" means `docs/backlog/index.md` (ABM items). Read an item's file only when working it.
+  Every feature needs an item before code. The public hosting backlog
+  (`docs/backlog-public-hosting.md`, PUB items) applies only when named explicitly.
+- Skills and agents come from the i-feel-fine plugins. `.claude/ifeelfine.json` configures them.
+- Never commit on `main`. Commit locally as you go. Push or open a PR only when asked.
 
 ## Conventions
-- Prefer vertical slice / clean architecture over layer-based folder organization. Organize by domain/feature, not by layer.
-- C# follows Microsoft conventions. Use `var` where type is obvious.
-- All API endpoints are versioned under `/api/v1/`.
-- All secrets go through `dotnet user-secrets` locally. Never hardcode credentials.
-- EF Core migrations are explicit. Auto-migration on startup is allowed.
-- Angular uses standalone components. No NgModules.
-- All new features require a backlog entry before implementation.
-- **All fields, properties, methods, and variables within a class must be declared in alphabetical order.** Applies to both C# and TypeScript. Enforced to ease diffs and code review.
-- **Avoid abbreviations in naming.** Use full names in both C# and TypeScript (e.g., `BoardGameGeek` not `Bgg`, `board-game-geek` not `bgg`).
-- **All collection entities inherit from `CollectionEntityBase`**, which provides `Id` (Guid), `CreatedAt` (DateTimeOffset), `LastSyncedAt` (DateTimeOffset), and `Title` (string).
 
-## Pre-PR Checklist
-Before any PR is opened, verify the following:
-1. All README files in the repo are up-to-date
-2. Every vertical slice feature folder has a README.md (`src/AllByMyshelf.Api/Features/*/README.md` and `src/AllByMyshelf.Web/src/app/features/*/README.md`)
-3. All PlantUML C4 diagrams in `docs/c4/` are up-to-date
-4. All Swagger/OpenAPI docs are up-to-date (new endpoints documented, descriptions accurate)
-5. All projects build successfully (`dotnet build`, `ng build`)
-6. All tests pass (`dotnet test`)
-7. Code coverage is at least 90% (excluding EF migrations, generated code, property-only DTOs, and Program.cs)
-8. Run `dotnet format` and fix all violations
-9. Delete any leftover `coverage-*/` and `**/TestResults/` directories before committing
-10. Update `docs/backlog.md` — mark completed items as `Done`, verify no stale statuses
+- Organize by feature, not by layer: `src/AllByMyshelf.Api/Features/*` and
+  `src/AllByMyshelf.Web/src/app/features/*`. Every feature folder has a README.md.
+- Model slice for new features: `Features/Hardcover` and `features/hardcover`.
+- Declare fields, properties, methods and variables within a class in alphabetical order
+  (C# and TypeScript).
+- No abbreviations in names (`BoardGameGeek`, not `Bgg`).
+- C# follows Microsoft conventions: `var` when the type is obvious, primary constructors where
+  they fit, `async`/`await` with no `.Result` or `.Wait()`.
+- Data access goes through repositories. Entity configuration lives in
+  `IEntityTypeConfiguration<T>` classes.
+- External API clients are typed `HttpClient`s inside their feature folder.
+- Errors return `ProblemDetails`.
+- Angular: no NgModules, `inject()` for dependencies, signals for state, typed forms, Material
+  before custom CSS. Show loading and error states. Split components over about 150 lines.
+- Secrets go through `dotnet user-secrets`. Never hardcode credentials.
+
+## API documentation and diagrams
+
+- Every endpoint and request/response property has XML doc comments, which Swashbuckle includes.
+- C4 sources: `docs/c4/context.puml`, `container.puml`, `component-api.puml`,
+  `component-web.puml`. Each feature slice is a component. There is no render script and no
+  committed images, so edit the sources directly.
+
+## Invariants
+
+- Every API route is under `/api/v1/`.
+- Every API controller endpoint requires authentication.
+- Every collection entity inherits from `CollectionEntityBase`.
+- A sync never changes `CreatedAt` on an existing record.
+- Tests never make real network calls.
+- Line coverage stays at 90% or higher (exclusions are in `coverlet.runsettings`).
+- EF Core migrations are explicit. Applying them at startup is allowed.
