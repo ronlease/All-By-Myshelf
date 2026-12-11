@@ -89,3 +89,4 @@ Status values: Backlog, Proposed, In Progress, Blocked, Done.
 | [ABM-081](archive/ABM-081.md) | Replace Karma with Vitest | Done | Medium |
 | [ABM-082](archive/ABM-082.md) | Review version pins | Done | Low |
 | [ABM-083](archive/ABM-083.md) | Adopt the I-Feel-Fine Claude Code Plugins | Done | Medium |
+| [ABM-085](items/ABM-085.md) | Align CI Pipelines with Meals-en-Place | In Progress | High |
