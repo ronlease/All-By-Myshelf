@@ -26,6 +26,8 @@ export class WantlistService {
       .set('page', page.toString())
       .set('pageSize', pageSize.toString());
 
-    return this.http.get<PagedResult<WantlistReleaseDto>>(`${this.baseUrl}/api/v1/wantlist`, { params });
+    return this.http.get<PagedResult<WantlistReleaseDto>>(`${this.baseUrl}/api/v1/wantlist`, {
+      params,
+    });
   }
 }

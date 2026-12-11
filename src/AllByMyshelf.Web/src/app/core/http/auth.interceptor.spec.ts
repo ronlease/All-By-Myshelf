@@ -19,8 +19,14 @@ const apiRequests: UrlCase[] = [
   { apiBaseUrl: 'http://localhost:5000/', requestUrl: 'http://localhost:5000//api/v1/books' },
   { apiBaseUrl: 'https://localhost:7208', requestUrl: 'https://localhost:7208/api/v1/books' },
   { apiBaseUrl: 'https://API.example.com:443', requestUrl: 'https://api.example.com/api/v1/books' },
-  { apiBaseUrl: 'http://localhost:5000/backend', requestUrl: 'http://localhost:5000/backend/api/v1/books' },
-  { apiBaseUrl: 'http://localhost:5000/backend/', requestUrl: 'http://localhost:5000/backend//api/v1/books' },
+  {
+    apiBaseUrl: 'http://localhost:5000/backend',
+    requestUrl: 'http://localhost:5000/backend/api/v1/books',
+  },
+  {
+    apiBaseUrl: 'http://localhost:5000/backend/',
+    requestUrl: 'http://localhost:5000/backend//api/v1/books',
+  },
   { apiBaseUrl: '', requestUrl: '/api/v1/books' },
   { apiBaseUrl: '/backend', requestUrl: '/backend/api/v1/books' },
   { apiBaseUrl: 'backend', requestUrl: 'backend/api/v1/books' },
@@ -31,14 +37,29 @@ const otherRequests: UrlCase[] = [
   { apiBaseUrl: 'http://localhost:5000', requestUrl: 'https://overpass-api.de/api/interpreter' },
   { apiBaseUrl: '', requestUrl: 'https://nominatim.openstreetmap.org/search' },
   { apiBaseUrl: 'http://localhost', requestUrl: 'http://localhost.example.com/api/v1/books' },
-  { apiBaseUrl: 'https://api.example.com', requestUrl: 'https://api.example.com.example.net/api/v1/books' },
+  {
+    apiBaseUrl: 'https://api.example.com',
+    requestUrl: 'https://api.example.com.example.net/api/v1/books',
+  },
   { apiBaseUrl: 'http://localhost:5000', requestUrl: 'http://localhost:50001/api/v1/books' },
   { apiBaseUrl: 'http://localhost:5000', requestUrl: 'https://localhost:5000/api/v1/books' },
-  { apiBaseUrl: 'http://localhost:5000', requestUrl: 'http://localhost:5000@example.com/api/v1/books' },
-  { apiBaseUrl: 'http://localhost:5000', requestUrl: 'https://example.com/?next=http://localhost:5000/' },
-  { apiBaseUrl: 'http://localhost:5000/backend', requestUrl: 'http://localhost:5000/backend-other/api/v1/books' },
+  {
+    apiBaseUrl: 'http://localhost:5000',
+    requestUrl: 'http://localhost:5000@example.com/api/v1/books',
+  },
+  {
+    apiBaseUrl: 'http://localhost:5000',
+    requestUrl: 'https://example.com/?next=http://localhost:5000/',
+  },
+  {
+    apiBaseUrl: 'http://localhost:5000/backend',
+    requestUrl: 'http://localhost:5000/backend-other/api/v1/books',
+  },
   { apiBaseUrl: 'http://localhost:5000/backend', requestUrl: 'http://localhost:5000/api/v1/books' },
-  { apiBaseUrl: 'http://localhost:5000/backend', requestUrl: 'http://localhost:5000/backend/../other' },
+  {
+    apiBaseUrl: 'http://localhost:5000/backend',
+    requestUrl: 'http://localhost:5000/backend/../other',
+  },
   { apiBaseUrl: '', requestUrl: '//example.com/api/v1/books' },
   { apiBaseUrl: '/backend', requestUrl: '/backend-other/api/v1/books' },
 ];
@@ -103,7 +124,11 @@ describe('authInterceptor', () => {
     it('passes the request through unchanged', () => {
       const url = 'https://overpass-api.de/api/interpreter';
 
-      http.post(url, 'data=query', { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).subscribe();
+      http
+        .post(url, 'data=query', {
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        })
+        .subscribe();
 
       const { request } = httpTesting.expectOne(url);
       expect(request.method).toBe('POST');

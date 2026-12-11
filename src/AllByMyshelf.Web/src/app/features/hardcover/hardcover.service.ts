@@ -61,7 +61,7 @@ export class HardcoverService {
   triggerSync(): Observable<HttpResponse<string>> {
     return this.http.post(`${this.baseUrl}/api/v1/books/sync`, null, {
       observe: 'response',
-      responseType: 'text'
+      responseType: 'text',
     });
   }
 }

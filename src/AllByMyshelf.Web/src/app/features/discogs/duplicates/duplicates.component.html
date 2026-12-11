@@ -24,7 +24,8 @@
           @for (release of group.releases; track release.id) {
             <mat-list-item (click)="onReleaseClick(release.id)" class="clickable-list-item">
               <span matListItemTitle>
-                {{ release.year ?? '—' }} · {{ release.format }} · Discogs ID: {{ release.discogsId }}
+                {{ release.year ?? '—' }} · {{ release.format }} · Discogs ID:
+                {{ release.discogsId }}
               </span>
             </mat-list-item>
           }

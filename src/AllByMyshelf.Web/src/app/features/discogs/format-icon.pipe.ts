@@ -5,7 +5,8 @@ import { Pipe, PipeTransform } from '@angular/core';
 export class FormatIconPipe implements PipeTransform {
   transform(format: string): string {
     const f = format.toLowerCase();
-    if (f.includes('cassette') || f.includes('8-track') || f.includes('vhs')) return 'library_music';
+    if (f.includes('cassette') || f.includes('8-track') || f.includes('vhs'))
+      return 'library_music';
     if (f.includes('blu-ray') || f.includes('bluray') || f.includes('dvd')) return 'movie';
     if (f.includes('box set')) return 'layers';
     if (f.includes('digital') || f.includes('file')) return 'music_note';
