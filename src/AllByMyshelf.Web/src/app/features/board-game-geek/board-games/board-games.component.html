@@ -2,12 +2,20 @@
   <div class="collection-controls">
     <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Search</mat-label>
-      <input matInput [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event); onSearchChange()" placeholder="Search all fields…" />
+      <input
+        matInput
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event); onSearchChange()"
+        placeholder="Search all fields…"
+      />
     </mat-form-field>
 
     <mat-form-field class="group-by-field" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Group by</mat-label>
-      <mat-select [ngModel]="groupByField()" (ngModelChange)="groupByField.set($event); onGroupByChange()">
+      <mat-select
+        [ngModel]="groupByField()"
+        (ngModelChange)="groupByField.set($event); onGroupByChange()"
+      >
         @for (option of groupByOptions; track option.value) {
           <mat-option [value]="option.value">{{ option.label }}</mat-option>
         }
@@ -23,7 +31,8 @@
     <mat-card>
       <mat-card-content>
         <p class="empty-state">
-          No board games found. Try adjusting your search, or run a sync to import your BoardGameGeek collection.
+          No board games found. Try adjusting your search, or run a sync to import your
+          BoardGameGeek collection.
         </p>
       </mat-card-content>
     </mat-card>
@@ -37,7 +46,10 @@
       >
         <mat-expansion-panel-header>
           <mat-panel-title>{{ group.key }}</mat-panel-title>
-          <mat-panel-description>{{ group.items.length }} {{ group.items.length === 1 ? 'game' : 'games' }}</mat-panel-description>
+          <mat-panel-description
+            >{{ group.items.length }}
+            {{ group.items.length === 1 ? 'game' : 'games' }}</mat-panel-description
+          >
         </mat-expansion-panel-header>
 
         <table mat-table [dataSource]="group.items" class="collection-table">
@@ -45,9 +57,17 @@
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let game" class="thumbnail-cell">
               @if (game.thumbnailUrl) {
-                <img [src]="game.thumbnailUrl" [alt]="game.title + ' thumbnail'" class="release-thumbnail" />
+                <img
+                  [src]="game.thumbnailUrl"
+                  [alt]="game.title + ' thumbnail'"
+                  class="release-thumbnail"
+                />
               } @else {
-                <mat-icon class="release-art-icon" style="font-size: 40px; width: 40px; height: 40px;">extension</mat-icon>
+                <mat-icon
+                  class="release-art-icon"
+                  style="font-size: 40px; width: 40px; height: 40px"
+                  >extension</mat-icon
+                >
               }
             </td>
           </ng-container>
@@ -82,7 +102,12 @@
             <td mat-cell *matCellDef="let game">{{ game.yearPublished ?? '—' }}</td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowClick(row)" class="clickable-row"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            (click)="onRowClick(row)"
+            class="clickable-row"
+          ></tr>
         </table>
       </mat-expansion-panel>
     }
@@ -96,14 +121,19 @@
       (matSortChange)="onSortChange($event)"
       class="collection-table mat-elevation-z2"
     >
-
       <ng-container matColumnDef="thumbnail">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let game" class="thumbnail-cell">
           @if (game.thumbnailUrl) {
-            <img [src]="game.thumbnailUrl" [alt]="game.title + ' thumbnail'" class="release-thumbnail" />
+            <img
+              [src]="game.thumbnailUrl"
+              [alt]="game.title + ' thumbnail'"
+              class="release-thumbnail"
+            />
           } @else {
-            <mat-icon class="release-art-icon" style="font-size: 40px; width: 40px; height: 40px;">extension</mat-icon>
+            <mat-icon class="release-art-icon" style="font-size: 40px; width: 40px; height: 40px"
+              >extension</mat-icon
+            >
           }
         </td>
       </ng-container>
@@ -115,7 +145,9 @@
 
       <ng-container matColumnDef="designer">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Designer</th>
-        <td mat-cell *matCellDef="let game">{{ game.designers.length > 0 ? game.designers.join(', ') : '—' }}</td>
+        <td mat-cell *matCellDef="let game">
+          {{ game.designers.length > 0 ? game.designers.join(', ') : '—' }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="genre">
@@ -134,7 +166,12 @@
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowClick(row)" class="clickable-row"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        (click)="onRowClick(row)"
+        class="clickable-row"
+      ></tr>
     </table>
 
     <mat-paginator

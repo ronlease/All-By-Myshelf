@@ -13,7 +13,8 @@ interface Row {
   year: string;
 }
 
-const columnValue = (row: Row, col: string): string => (row as unknown as Record<string, string>)[col] ?? '';
+const columnValue = (row: Row, col: string): string =>
+  (row as unknown as Record<string, string>)[col] ?? '';
 
 describe('table-sort', () => {
   describe('compareCellValues', () => {

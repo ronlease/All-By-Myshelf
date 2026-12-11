@@ -44,8 +44,7 @@ export function readSortColumns(storageKey: string, fallback: SortColumn[]): Sor
     const usable =
       Array.isArray(parsed) &&
       parsed.every(
-        (c) =>
-          typeof c?.active === 'string' && (c.direction === 'asc' || c.direction === 'desc'),
+        (c) => typeof c?.active === 'string' && (c.direction === 'asc' || c.direction === 'desc'),
       );
 
     return usable && parsed.length > 0 ? (parsed as SortColumn[]) : fallback;

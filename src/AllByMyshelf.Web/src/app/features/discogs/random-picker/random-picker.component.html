@@ -4,8 +4,13 @@
       <mat-spinner></mat-spinner>
     </div>
   } @else {
-    <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap;">
-      <mat-button-toggle-group [ngModel]="context()" (ngModelChange)="context.set($event); onContextChange()">
+    <div
+      style="display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap"
+    >
+      <mat-button-toggle-group
+        [ngModel]="context()"
+        (ngModelChange)="context.set($event); onContextChange()"
+      >
         @if (discogsEnabled()) {
           <mat-button-toggle value="records">Music</mat-button-toggle>
         }
@@ -17,30 +22,39 @@
         }
       </mat-button-toggle-group>
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" style="max-width: 200px;">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" style="max-width: 200px">
         <mat-label>Keep last</mat-label>
-        <mat-select [ngModel]="maxResults()" (ngModelChange)="maxResults.set($event); onMaxResultsChange()">
+        <mat-select
+          [ngModel]="maxResults()"
+          (ngModelChange)="maxResults.set($event); onMaxResultsChange()"
+        >
           @for (option of maxResultsOptions; track option) {
-            <mat-option [value]="option">{{ option }} {{ option === 1 ? 'result' : 'results' }}</mat-option>
+            <mat-option [value]="option"
+              >{{ option }} {{ option === 1 ? 'result' : 'results' }}</mat-option
+            >
           }
         </mat-select>
       </mat-form-field>
     </div>
 
-    <mat-card class="mat-elevation-z2" style="margin-bottom: 24px;">
+    <mat-card class="mat-elevation-z2" style="margin-bottom: 24px">
       <mat-card-header>
         <mat-card-title>Narrow it down</mat-card-title>
-        <mat-card-subtitle>Leave all filters blank to pick from the full collection.</mat-card-subtitle>
+        <mat-card-subtitle
+          >Leave all filters blank to pick from the full collection.</mat-card-subtitle
+        >
       </mat-card-header>
-      <mat-card-content style="padding-top: 16px;">
-        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+      <mat-card-content style="padding-top: 16px">
+        <div style="display: flex; gap: 16px; flex-wrap: wrap">
           @if (context() === 'records') {
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Format</mat-label>
               <mat-select [ngModel]="formatFilter()" (ngModelChange)="formatFilter.set($event)">
                 <mat-option value="">Any</mat-option>
                 @for (f of distinctFormats; track f) {
-                  <mat-option [value]="f"><mat-icon>{{ f | formatIcon }}</mat-icon> {{ f }}</mat-option>
+                  <mat-option [value]="f"
+                    ><mat-icon>{{ f | formatIcon }}</mat-icon> {{ f }}</mat-option
+                  >
                 }
               </mat-select>
             </mat-form-field>
@@ -67,7 +81,10 @@
           } @else if (context() === 'books') {
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Author</mat-label>
-              <mat-select [ngModel]="bookAuthorFilter()" (ngModelChange)="bookAuthorFilter.set($event)">
+              <mat-select
+                [ngModel]="bookAuthorFilter()"
+                (ngModelChange)="bookAuthorFilter.set($event)"
+              >
                 <mat-option value="">Any</mat-option>
                 @for (a of distinctBookAuthors; track a) {
                   <mat-option [value]="a">{{ a }}</mat-option>
@@ -77,7 +94,10 @@
 
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Genre</mat-label>
-              <mat-select [ngModel]="bookGenreFilter()" (ngModelChange)="bookGenreFilter.set($event)">
+              <mat-select
+                [ngModel]="bookGenreFilter()"
+                (ngModelChange)="bookGenreFilter.set($event)"
+              >
                 <mat-option value="">Any</mat-option>
                 @for (g of distinctBookGenres; track g) {
                   <mat-option [value]="g">{{ g }}</mat-option>
@@ -85,13 +105,17 @@
               </mat-select>
             </mat-form-field>
           } @else if (context() === 'board-games') {
-            <p style="margin: 0; opacity: 0.6;">Pick a random board game from your collection.</p>
+            <p style="margin: 0; opacity: 0.6">Pick a random board game from your collection.</p>
           }
         </div>
       </mat-card-content>
       <mat-card-actions>
         <button mat-raised-button color="primary" [disabled]="picking()" (click)="onPickClick()">
-          @if (picking()) { Picking… } @else { 🎲 Pick one! }
+          @if (picking()) {
+            Picking…
+          } @else {
+            🎲 Pick one!
+          }
         </button>
       </mat-card-actions>
     </mat-card>
@@ -103,17 +127,36 @@
     }
 
     @for (item of results(); track $index) {
-      <mat-card class="release-detail-card mat-elevation-z2" style="margin-bottom: 16px;">
+      <mat-card class="release-detail-card mat-elevation-z2" style="margin-bottom: 16px">
         <div class="release-detail-layout">
-          @if ((isRelease(item) || isBook(item) || isBoardGame(item)) && (isRelease(item) ? item.coverImageUrl : isBook(item) ? item.coverImageUrl : isBoardGame(item) ? item.thumbnailUrl : null)) {
+          @if (
+            (isRelease(item) || isBook(item) || isBoardGame(item)) &&
+            (isRelease(item)
+              ? item.coverImageUrl
+              : isBook(item)
+                ? item.coverImageUrl
+                : isBoardGame(item)
+                  ? item.thumbnailUrl
+                  : null)
+          ) {
             <img
-              [src]="isRelease(item) ? item.coverImageUrl : isBook(item) ? item.coverImageUrl : isBoardGame(item) ? item.thumbnailUrl : ''"
+              [src]="
+                isRelease(item)
+                  ? item.coverImageUrl
+                  : isBook(item)
+                    ? item.coverImageUrl
+                    : isBoardGame(item)
+                      ? item.thumbnailUrl
+                      : ''
+              "
               [alt]="item.title + ' cover'"
               class="release-art-image"
             />
           } @else {
             <div class="release-art-placeholder">
-              <mat-icon class="release-art-icon">{{ isRelease(item) ? 'album' : isBook(item) ? 'menu_book' : 'extension' }}</mat-icon>
+              <mat-icon class="release-art-icon">{{
+                isRelease(item) ? 'album' : isBook(item) ? 'menu_book' : 'extension'
+              }}</mat-icon>
             </div>
           }
 
@@ -154,13 +197,19 @@
                 @if (isRelease(item)) {
                   <mat-list-item>
                     <span matListItemTitle>Format</span>
-                    <span matListItemLine><mat-icon>{{ item.format | formatIcon }}</mat-icon> {{ item.format }}</span>
+                    <span matListItemLine
+                      ><mat-icon>{{ item.format | formatIcon }}</mat-icon> {{ item.format }}</span
+                    >
                   </mat-list-item>
                 }
                 @if (isBoardGame(item) && item.minPlayers !== null && item.maxPlayers !== null) {
                   <mat-list-item>
                     <span matListItemTitle>Players</span>
-                    <span matListItemLine>{{ item.minPlayers === item.maxPlayers ? item.minPlayers : item.minPlayers + '–' + item.maxPlayers }}</span>
+                    <span matListItemLine>{{
+                      item.minPlayers === item.maxPlayers
+                        ? item.minPlayers
+                        : item.minPlayers + '–' + item.maxPlayers
+                    }}</span>
                   </mat-list-item>
                 }
                 @if (item.genre !== null) {

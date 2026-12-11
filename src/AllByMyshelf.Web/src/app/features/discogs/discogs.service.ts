@@ -63,7 +63,8 @@ export interface SyncProgressDto {
   isRunning: boolean;
   phase: string | null;
   retryAfterSeconds: number | null;
-  status: 'idle' | 'syncing' | 'pausing' | 'resuming' | 'saving' | 'syncing wantlist' | 'saving wantlist';
+  status:
+    'idle' | 'syncing' | 'pausing' | 'resuming' | 'saving' | 'syncing wantlist' | 'saving wantlist';
   total: number;
 }
 
@@ -116,10 +117,12 @@ export class DiscogsService {
   private readonly baseUrl = environment.apiBaseUrl;
   private readonly http = inject(HttpClient);
 
-  getCollection(page: number, pageSize: number, filter?: CollectionFilter): Observable<PagedResult<ReleaseDto>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('pageSize', pageSize.toString());
+  getCollection(
+    page: number,
+    pageSize: number,
+    filter?: CollectionFilter,
+  ): Observable<PagedResult<ReleaseDto>> {
+    let params = new HttpParams().set('page', page.toString()).set('pageSize', pageSize.toString());
 
     if (filter?.artist) params = params.set('artist', filter.artist);
     if (filter?.format) params = params.set('format', filter.format);
@@ -130,7 +133,6 @@ export class DiscogsService {
 
     return this.http.get<PagedResult<ReleaseDto>>(`${this.baseUrl}/api/v1/releases`, { params });
   }
-
 
   getDuplicates(): Observable<DuplicateGroupDto[]> {
     return this.http.get<DuplicateGroupDto[]>(`${this.baseUrl}/api/v1/releases/duplicates`);
@@ -169,7 +171,9 @@ export class DiscogsService {
   }
 
   triggerSync(options?: SyncOptionsDto): Observable<HttpResponse<unknown>> {
-    return this.http.post<unknown>(`${this.baseUrl}/api/v1/sync`, options ?? null, { observe: 'response' });
+    return this.http.post<unknown>(`${this.baseUrl}/api/v1/sync`, options ?? null, {
+      observe: 'response',
+    });
   }
 
   updateNotesAndRating(id: string, data: UpdateNotesRatingDto): Observable<void> {

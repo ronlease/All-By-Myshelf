@@ -36,9 +36,7 @@ export const routes: Routes = [
       {
         path: 'books',
         loadComponent: () =>
-          import('./features/hardcover/books/books.component').then(
-            (m) => m.BooksComponent,
-          ),
+          import('./features/hardcover/books/books.component').then((m) => m.BooksComponent),
       },
       {
         path: 'books/:id',
@@ -78,16 +76,12 @@ export const routes: Routes = [
       {
         path: 'settings',
         loadComponent: () =>
-          import('./features/settings/settings.component').then(
-            (m) => m.SettingsComponent,
-          ),
+          import('./features/settings/settings.component').then((m) => m.SettingsComponent),
       },
       {
         path: 'statistics',
         loadComponent: () =>
-          import('./features/statistics/statistics.component').then(
-            (m) => m.StatisticsComponent,
-          ),
+          import('./features/statistics/statistics.component').then((m) => m.StatisticsComponent),
       },
       {
         path: 'stores',
@@ -99,9 +93,7 @@ export const routes: Routes = [
       {
         path: 'wantlist',
         loadComponent: () =>
-          import('./features/discogs/wantlist/wantlist.component').then(
-            (m) => m.WantlistComponent,
-          ),
+          import('./features/discogs/wantlist/wantlist.component').then((m) => m.WantlistComponent),
       },
     ],
   },

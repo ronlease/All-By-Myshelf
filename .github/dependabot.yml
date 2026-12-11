@@ -1,10 +1,8 @@
 version: 2
 
 updates:
-  # NuGet packages for the API and test projects
+  # NuGet packages. List every project: an unlisted one gets no updates.
   - package-ecosystem: nuget
-    # The test projects must be listed alongside the API. They reference EF Core
-    # packages directly, so bumping only the API causes NU1605 downgrade errors.
     directories:
       - /src/AllByMyshelf.Api
       - /tests/AllByMyshelf.Integration
@@ -12,7 +10,7 @@ updates:
     schedule:
       interval: weekly
     target-branch: main
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
     groups:
       # A dependency joins the first group it matches, so this one stays on top.
       nuget-minor-and-patch:
@@ -21,16 +19,28 @@ updates:
         update-types:
           - "minor"
           - "patch"
-      # Related packages must move together on a major version.
-      efcore:
+      # EF Core, ASP.NET Core and Microsoft.Extensions.* ship on the .NET
+      # release train and share a major. Keeping them in one group means a
+      # framework bump arrives as a single PR rather than as halves that can
+      # land independently.
+      dotnet:
         patterns:
+          - "Microsoft.AspNetCore*"
           - "Microsoft.EntityFrameworkCore*"
+          - "Microsoft.Extensions*"
           - "Npgsql.EntityFrameworkCore*"
         update-types:
           - "major"
-      aspnetcore:
+      # Test tooling moves together and touches no shipped code, so it is one
+      # PR per week rather than one per package across two test projects.
+      test-tooling:
         patterns:
-          - "Microsoft.AspNetCore*"
+          - "coverlet*"
+          - "FluentAssertions"
+          - "Microsoft.NET.Test.Sdk"
+          - "Moq"
+          - "SQLitePCLRaw*"
+          - "xunit*"
         update-types:
           - "major"
 
@@ -49,18 +59,39 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      # Angular core, Material/CDK, the CLI and build tooling, angular-eslint
+      # and TypeScript peer-depend on each other's major. They upgrade together.
       angular:
         patterns:
+          - "@angular-devkit/*"
+          - "@angular-eslint/*"
           - "@angular/*"
+          - "angular-eslint"
+          - "typescript"
+        update-types:
+          - "major"
+      # Lint and format tooling with no peer tie to the Angular major.
+      lint-and-format:
+        patterns:
+          - "@eslint/*"
+          - "eslint"
+          - "prettier"
+          - "typescript-eslint"
+        update-types:
+          - "major"
+      # vitest and @vitest/coverage-v8 peer-depend on each other's major.
+      vitest:
+        patterns:
+          - "@vitest/*"
+          - "vitest"
         update-types:
           - "major"
     ignore:
-      # Angular 22 hard-pins TypeScript: @angular/build and @angular/compiler-cli
-      # both declare a peer range of ">=6.0 <6.1", so a major TypeScript bump
-      # fails npm ci with ERESOLVE and can never go green. Remove this once an
-      # Angular release supports the next TypeScript major.
+      # @angular/compiler-cli@22 peers typescript ">=6.0 <6.1", so nothing from
+      # 6.1 up can resolve, and one such bump would break the whole
+      # minor-and-patch PR. Lift this when an Angular release widens the range.
       - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
+        versions: [">=6.1"]
 
   # GitHub Actions
   - package-ecosystem: github-actions

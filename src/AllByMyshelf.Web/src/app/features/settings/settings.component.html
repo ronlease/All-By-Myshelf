@@ -15,7 +15,8 @@
         <mat-button-toggle-group
           [formControl]="themeControl"
           (change)="onThemeChange($any($event).value)"
-          aria-label="Theme selection">
+          aria-label="Theme selection"
+        >
           <mat-button-toggle value="light">
             <mat-icon>light_mode</mat-icon>
             Light
@@ -41,10 +42,7 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Discogs Personal Access Token</mat-label>
-          <input
-            matInput
-            type="password"
-            [formControl]="discogsPersonalAccessTokenControl" />
+          <input matInput type="password" [formControl]="discogsPersonalAccessTokenControl" />
           <mat-hint>Required for syncing your Discogs record collection</mat-hint>
           @if (discogsPersonalAccessTokenControl.hasError('maxlength')) {
             <mat-error>Maximum length exceeded (2000 characters)</mat-error>
@@ -53,10 +51,7 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Discogs Username</mat-label>
-          <input
-            matInput
-            type="text"
-            [formControl]="discogsUsernameControl" />
+          <input matInput type="text" [formControl]="discogsUsernameControl" />
           <mat-hint>Your Discogs username</mat-hint>
           @if (discogsUsernameControl.hasError('maxlength')) {
             <mat-error>Maximum length exceeded (100 characters)</mat-error>
@@ -65,10 +60,7 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Hardcover API Token</mat-label>
-          <input
-            matInput
-            type="password"
-            [formControl]="hardcoverApiTokenControl" />
+          <input matInput type="password" [formControl]="hardcoverApiTokenControl" />
           <mat-hint>Required for syncing your Hardcover book collection</mat-hint>
           @if (hardcoverApiTokenControl.hasError('maxlength')) {
             <mat-error>Maximum length exceeded (2000 characters)</mat-error>
@@ -77,10 +69,7 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>BoardGameGeek API Token</mat-label>
-          <input
-            matInput
-            type="password"
-            [formControl]="boardGameGeekApiTokenControl" />
+          <input matInput type="password" [formControl]="boardGameGeekApiTokenControl" />
           <mat-hint>Bearer token from your registered BoardGameGeek application</mat-hint>
           @if (boardGameGeekApiTokenControl.hasError('maxlength')) {
             <mat-error>Maximum length exceeded (2000 characters)</mat-error>
@@ -89,10 +78,7 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>BoardGameGeek Username</mat-label>
-          <input
-            matInput
-            type="text"
-            [formControl]="boardGameGeekUsernameControl" />
+          <input matInput type="text" [formControl]="boardGameGeekUsernameControl" />
           <mat-hint>Your BoardGameGeek username for syncing board game collection</mat-hint>
           @if (boardGameGeekUsernameControl.hasError('maxlength')) {
             <mat-error>Maximum length exceeded (100 characters)</mat-error>
@@ -100,13 +86,12 @@
         </mat-form-field>
 
         <div class="actions">
-          <button
-            mat-raised-button
-            color="primary"
-            (click)="onSaveTokens()"
-            [disabled]="saving()">
+          <button mat-raised-button color="primary" (click)="onSaveTokens()" [disabled]="saving()">
             @if (saving()) {
-              <mat-spinner diameter="20" style="display: inline-block; margin-right: 4px;"></mat-spinner>
+              <mat-spinner
+                diameter="20"
+                style="display: inline-block; margin-right: 4px"
+              ></mat-spinner>
               Saving…
             } @else {
               Save

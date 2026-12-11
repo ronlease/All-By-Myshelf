@@ -30,6 +30,7 @@ Run from `src/AllByMyshelf.Web`.
 npx ng build
 npx ng test --watch=false
 npx ng lint
+npx prettier --check --end-of-line auto "src/**/*.{ts,html,scss}"
 ```
 
 EF Core: the data project and startup project are both `src/AllByMyshelf.Api`. The database
@@ -66,8 +67,9 @@ runs from `docker-compose.yml`.
 
 - Every endpoint and request/response property has XML doc comments, which Swashbuckle includes.
 - C4 sources: `docs/c4/context.puml`, `container.puml`, `component-api.puml`,
-  `component-web.puml`. Each feature slice is a component. There is no render script and no
-  committed images, so edit the sources directly.
+  `component-web.puml`. Each feature slice is a component. After editing a source, run
+  `./scripts/render-c4.sh` (needs Docker) and commit the regenerated PNGs; the C4 Render Check
+  job fails when they are stale.
 
 ## Invariants
 

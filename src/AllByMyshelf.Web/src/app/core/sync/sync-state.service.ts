@@ -3,7 +3,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subject } from 'rxjs';
 import { BoardGameGeekService } from '../../features/board-game-geek/board-game-geek.service';
-import { DiscogsService, SyncOptionsDto, SyncProgressDto } from '../../features/discogs/discogs.service';
+import {
+  DiscogsService,
+  SyncOptionsDto,
+  SyncProgressDto,
+} from '../../features/discogs/discogs.service';
 import { HardcoverService } from '../../features/hardcover/hardcover.service';
 
 @Injectable({ providedIn: 'root' })
@@ -44,12 +48,15 @@ export class SyncStateService {
       case 'syncing wantlist':
         return 'Syncing wantlist…';
       default: {
-        const phaseLabel = p.phase === 'details' ? ' (details)' :
-                           p.phase === 'pricing' ? ' (pricing)' :
-                           p.phase === 'wantlist' ? ' (wantlist)' : '';
-        return p.total > 0
-          ? `Syncing ${p.current} of ${p.total}${phaseLabel}…`
-          : 'Syncing…';
+        const phaseLabel =
+          p.phase === 'details'
+            ? ' (details)'
+            : p.phase === 'pricing'
+              ? ' (pricing)'
+              : p.phase === 'wantlist'
+                ? ' (wantlist)'
+                : '';
+        return p.total > 0 ? `Syncing ${p.current} of ${p.total}${phaseLabel}…` : 'Syncing…';
       }
     }
   }
@@ -135,7 +142,9 @@ export class SyncStateService {
       error: (err) => {
         this.gamesSyncing.set(false);
         if (err.status === 409) {
-          this.snackBar.open('A board game sync is already in progress.', 'Dismiss', { duration: 5000 });
+          this.snackBar.open('A board game sync is already in progress.', 'Dismiss', {
+            duration: 5000,
+          });
         } else if (err.status === 503) {
           this.snackBar.open('BGG username is not configured.', 'Dismiss', { duration: 5000 });
         } else {
@@ -173,9 +182,8 @@ export class SyncStateService {
   async startDiscogsSync(): Promise<void> {
     if (this.discogsSyncing()) return;
 
-    const { SyncOptionsDialogComponent } = await import(
-      '../../features/discogs/sync-options-dialog/sync-options-dialog.component'
-    );
+    const { SyncOptionsDialogComponent } =
+      await import('../../features/discogs/sync-options-dialog/sync-options-dialog.component');
 
     const dialogRef = this.dialog.open(SyncOptionsDialogComponent, {
       width: '420px',

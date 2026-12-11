@@ -18,7 +18,9 @@
   } @else if (categories().length === 0) {
     <mat-card>
       <mat-card-content>
-        <p class="empty-state">No collection data available. Sync your collections to see statistics.</p>
+        <p class="empty-state">
+          No collection data available. Sync your collections to see statistics.
+        </p>
       </mat-card-content>
     </mat-card>
   } @else {
@@ -28,7 +30,9 @@
           <mat-icon matCardAvatar>{{ category.icon }}</mat-icon>
           <mat-card-title>{{ category.name }}</mat-card-title>
           <mat-card-subtitle>{{ category.summary }}</mat-card-subtitle>
-          <mat-icon class="expand-icon">{{ isCategoryExpanded(category.name) ? 'expand_less' : 'expand_more' }}</mat-icon>
+          <mat-icon class="expand-icon">{{
+            isCategoryExpanded(category.name) ? 'expand_less' : 'expand_more'
+          }}</mat-icon>
         </mat-card-header>
 
         @if (isCategoryExpanded(category.name)) {
@@ -39,7 +43,10 @@
                   <h3>{{ breakdown.title }}</h3>
                   <mat-list dense>
                     @for (item of breakdown.items; track item.label) {
-                      <mat-list-item class="clickable-item" (click)="onLabelClick(breakdown.route, breakdown.groupByField, item.label)">
+                      <mat-list-item
+                        class="clickable-item"
+                        (click)="onLabelClick(breakdown.route, breakdown.groupByField, item.label)"
+                      >
                         <span matListItemTitle>{{ item.label }}</span>
                         <span matListItemMeta>{{ item.count }}</span>
                       </mat-list-item>

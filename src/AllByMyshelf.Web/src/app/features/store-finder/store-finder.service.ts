@@ -74,18 +74,15 @@ export class StoreFinderService {
     });
 
     return this.http
-      .get<NominatimResult[]>(
-        `https://nominatim.openstreetmap.org/search`,
-        {
-          params: {
-            q: query,
-            countrycodes: 'us',
-            format: 'json',
-            limit: '1',
-          },
-          headers,
+      .get<NominatimResult[]>(`https://nominatim.openstreetmap.org/search`, {
+        params: {
+          q: query,
+          countrycodes: 'us',
+          format: 'json',
+          limit: '1',
         },
-      )
+        headers,
+      })
       .pipe(
         map((results) => {
           if (!results.length) {
@@ -111,7 +108,11 @@ export class StoreFinderService {
       }));
   }
 
-  private queryOverpass(lat: string, lon: string, shopType: 'music' | 'books'): Observable<OverpassResponse> {
+  private queryOverpass(
+    lat: string,
+    lon: string,
+    shopType: 'music' | 'books',
+  ): Observable<OverpassResponse> {
     const around = `(around:40000,${lat},${lon})`;
     let query: string;
 
