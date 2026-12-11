@@ -8,7 +8,7 @@ statistics or authentication.
 
 ## Stack
 
-- ASP.NET Core 10 Web API, Entity Framework Core 10, PostgreSQL
+- ASP.NET Core 11 Web API, Entity Framework Core 11, PostgreSQL
 - Angular 22 (standalone components), Angular Material
 - Auth0 (single user)
 - xUnit, FluentAssertions, Moq; Vitest for the web app

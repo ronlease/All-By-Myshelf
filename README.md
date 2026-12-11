@@ -31,7 +31,7 @@ A personal collection dashboard that aggregates data from external APIs (Discogs
 ## Prerequisites
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
-- [Node.js 26](https://nodejs.org/) (24.15.0 or newer — see `.nvmrc`; CI builds on the same major)
+- [Node.js 26](https://nodejs.org/) (26.15.0 or newer — see `.nvmrc`; CI builds on the same major)
 - [Docker](https://www.docker.com/) with Docker Compose plugin
 - A trusted HTTPS development certificate (`dotnet dev-certs https --trust`)
 - [Claude Code](https://claude.ai/code) (optional, for AI-assisted development)

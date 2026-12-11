@@ -39,7 +39,7 @@ public class BoardGameConfiguration : IEntityTypeConfiguration<BoardGame>
             .HasColumnName("description")
             .HasMaxLength(10000);
 
-        builder.Property(b => b.Designers)
+        builder.PrimitiveCollection(b => b.Designers)
             .HasColumnName("designers")
             .HasColumnType("text[]")
             .IsRequired();

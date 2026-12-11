@@ -31,7 +31,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .IsUnique()
             .HasDatabaseName("ix_books_hardcover_id");
 
-        builder.Property(b => b.Authors)
+        builder.PrimitiveCollection(b => b.Authors)
             .HasColumnName("authors")
             .HasColumnType("text[]")
             .IsRequired();
